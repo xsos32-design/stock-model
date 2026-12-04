@@ -297,8 +297,15 @@ summ = {}
 if len(R):
     dn = R[R.done & R.can_enter]
     summ = dict(n_done=int(len(dn)), win=None if not len(dn) else round(float((dn.ret > 0).mean()), 4),
-                avg=None if not len(dn) else round(float(dn.ret.mean()), 4), n_open=int((~R.done).sum()))
+                avg=None if not len(dn) else round(float(dn.ret.mean()), 4), n_open=int((~R.done).sum()), n_green=int(R.can_enter.sum()), n_red=int((~R.can_enter).sum()))
 json.dump(dict(summary=summ, records=R.to_dict("records") if len(R) else []), open(f"{DOCS}/track.json", "w"), ensure_ascii=False)
+try:
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from ledger import build as build_ledger
+    LG = build_ledger(closes, f"{LIVE}/history")
+    if LG: json.dump(LG, open(f"{DOCS}/ledger.json", "w"), ensure_ascii=False, default=float)
+except Exception as e:
+    print("ledger failed", e)
 print("updated", today["date"], "candidates", len(cand), "can_enter", today["can_enter"], "us", us)
 
 # ---------------- per-stock price history for charts (deployed, not committed) ----------------

@@ -94,9 +94,13 @@ details summary{cursor:pointer;color:var(--blue);font-size:15px}
 </section>
 
 <section id="record" class="sec">
-  <div class="card"><h2>網站推薦的實際成績</h2><div id="recSum"></div>
-    <div class="mut">從上線日開始，每天前 10 名推薦，買進後抱 20 個交易日的真實結果（已扣手續費與稅）。</div></div>
-  <div id="recList"></div>
+  <div class="card"><h2>照著網站做，100 萬現在剩多少？</h2><div id="ledTop"><div class="mut">載入中…</div></div></div>
+  <div class="card"><h2>網站每天叫你做什麼</h2>
+    <div class="mut" style="margin-bottom:6px">🔴 全部現金　🟡 只買 0050　🟢 0050＋推薦股</div><div id="ledLog"></div></div>
+  <div class="card"><h2>推薦股考試成績</h2><div id="recSum"></div></div>
+  <details class="card"><summary id="redSum">紅燈日的推薦股（沒買，只是看看）</summary>
+    <div class="mut" style="margin:8px 0">這些是紅燈日排行榜上的股票。網站那天叫你<b>不要買</b>，所以<b>不算成績</b>。<br>第 0 天顯示 −0.6% 是買賣的手續費和稅，不是賠錢。</div>
+    <div id="recList"></div></details>
 </section>
 
 <section id="help" class="sec">
@@ -297,10 +301,35 @@ function lookup(){
 }
 $('#qb').onclick=lookup;$('#q').onkeydown=e=>{if(e.key==='Enter')lookup()};
 async function renderRecord(){
+  const wan=v=>(v*100).toFixed(1)+' 萬',md=d=>d.slice(5).replace('-','/');
+  const LT={red:['🔴','var(--red)'],yellow:['🟡','#f5a524'],green:['🟢','var(--green)']};
+  try{const L=await (await fetch('data/ledger.json?t='+Date.now())).json();
+    const m=L.model,e=L.etf,diff=(m-e)*100,days=L.series.length-1;
+    const ln=L.log.filter(x=>x.light==='red').length;
+    const say=Math.abs(diff)<0.05?'目前兩邊差不多。':(m>=e?(e<1?`網站叫你躲起來，比一直抱 0050 <b class="up">少賠 ${Math.abs(diff).toFixed(1)} 萬</b>。`:`照網站做，比一直抱 0050 <b class="up">多賺 ${diff.toFixed(1)} 萬</b>。`)
+      :(e>1?`這段大盤在漲，網站太保守，比一直抱 0050 <b class="dn">少賺 ${Math.abs(diff).toFixed(1)} 萬</b>。`:`照網站做，比一直抱 0050 <b class="dn">多賠 ${Math.abs(diff).toFixed(1)} 萬</b>。`));
+    const W=340,H=120,vs=L.series.flatMap(x=>[x[1],x[2]]),mx=Math.max(...vs,1.001),mn=Math.min(...vs,0.999),n=L.series.length;
+    const X=i=>n<2?0:i/(n-1)*W,Y=v=>8+(mx-v)/(mx-mn)*(H-16),pth=k=>L.series.map((x,i)=>(i?'L':'M')+X(i).toFixed(1)+','+Y(x[k]).toFixed(1)).join('');
+    $('#ledTop').innerHTML=`<div class="mut">從 ${md(L.start)} 網站上線那天，拿 100 萬開始（共 ${days} 個交易日）</div>
+      <div class="strip" style="margin:10px 0">
+        <div><div class="t">🤖 照網站做</div><div class="v" style="font-size:24px">${wan(m)}</div><div class="${cls(m-1)}">${pct(m-1)}</div></div>
+        <div><div class="t">📦 一直抱 0050</div><div class="v" style="font-size:24px">${wan(e)}</div><div class="${cls(e-1)}">${pct(e-1)}</div></div></div>
+      <div style="font-size:17px">${say}</div>
+      <svg viewBox="0 0 ${W} ${H}" style="width:100%;margin-top:8px"><line x1="0" x2="${W}" y1="${Y(1)}" y2="${Y(1)}" stroke="var(--line)" stroke-dasharray="3 3"/>
+        <path d="${pth(2)}" fill="none" stroke="var(--mut)" stroke-width="2"/><path d="${pth(1)}" fill="none" stroke="var(--blue)" stroke-width="3"/></svg>
+      <div class="legend"><i style="background:var(--blue);height:3px"></i>照網站做<i style="background:var(--mut)"></i>一直抱 0050<i style="background:var(--line)"></i>100 萬起點</div>
+      <div class="mut" style="margin-top:6px">${L.note}</div>`;
+    const grp=[];L.log.forEach(x=>{const g=grp[grp.length-1];if(g&&g.text===x.text){g.from=x.date;g.n++;if(!g.why.includes(x.why))g.why.push(x.why)}else grp.push({...x,from:x.date,to:x.date,n:1,why:[x.why]})});
+    $('#ledLog').innerHTML=grp.slice(0,20).map(g=>`<div class="ev"><div style="font-size:22px">${LT[g.light][0]}</div><div><div class="h" style="font-size:18px">${g.text}</div><div>${g.n>1?md(g.from)+' ～ '+md(g.to)+'，連續 '+g.n+' 天':md(g.to)}</div><div class="so">原因：${g.why.join('；')}</div></div></div>`).join('')+`<div class="mut" style="margin-top:6px">每天晚上更新，指令從隔天開盤起生效。</div>`;
+  }catch(err){$('#ledTop').innerHTML='<div class="mut">帳本還沒產生，下次更新後就會出現。</div>'}
   try{const R=await (await fetch('data/track.json?t='+Date.now())).json(),s=R.summary||{};
-    $('#recSum').innerHTML=s.n_done?`<div class="strip" style="margin:6px 0 10px"><div><div class="t">勝率</div><div class="v">${(s.win*100).toFixed(0)}%</div></div><div><div class="t">平均每筆</div><div class="v ${cls(s.avg)}">${pct(s.avg)}</div></div><div><div class="t">已完成</div><div class="v">${s.n_done} 筆</div></div></div>`
-      :`<div style="margin:6px 0 10px">還在累積中（第一批要滿 20 個交易日才有結果）。目前持有中 ${s.n_open||0} 筆。</div>`;
-    $('#recList').innerHTML=R.records.slice().reverse().slice(0,60).map(r=>`<div class="card pick"><div><b>${r.name}</b> <span class="mut">${r.id}・${r.date}</span><div class="mut">${r.done?'已滿 20 天':'第 '+r.days+' 天'}${r.can_enter?'':'・當天紅燈'}</div></div><div class="pl ${cls(r.ret)}" style="font-size:20px">${pct(r.ret)}</div></div>`).join('');
+    const G=R.records.filter(r=>r.can_enter),Rd=R.records.filter(r=>!r.can_enter);
+    $('#recSum').innerHTML=s.n_done?`<div class="strip" style="margin:6px 0 10px"><div><div class="t">賺錢的比例</div><div class="v">${(s.win*100).toFixed(0)}%</div></div><div><div class="t">每筆平均</div><div class="v ${cls(s.avg)}">${pct(s.avg)}</div></div><div><div class="t">考完的</div><div class="v">${s.n_done} 筆</div></div></div><div class="mut">只算綠燈日真的會買的股票，買進後抱滿 20 個交易日。</div>`
+      :(G.length?`<div>綠燈日買了 ${G.length} 筆，還在抱，要滿 20 個交易日才會出成績。</div>`
+      :`<div style="font-size:17px">還沒考試：網站上線到現在<b>一天綠燈都沒有</b>，所以<b>從來沒叫你買過個股</b>。</div><div class="mut" style="margin-top:6px">等出現綠燈、買進後抱滿 20 個交易日，這裡才會有分數。</div>`);
+    const row=r=>`<div class="card pick" style="margin:8px 0 0"><div><b>${r.name}</b> <span class="mut">${r.id}・${md(r.date)}</span><div class="mut">${r.done?'已滿 20 天':'第 '+r.days+' 天'}</div></div><div class="pl" style="font-size:18px;color:var(--mut)">${pct(r.ret)}</div></div>`;
+    $('#redSum').textContent=`紅燈日的推薦股（沒買，只是看看）・${Rd.length} 筆`;
+    $('#recList').innerHTML=Rd.slice().reverse().slice(0,60).map(row).join('');
   }catch(e){$('#recSum').textContent='還沒有紀錄'}
 }
 

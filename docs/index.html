@@ -31,17 +31,18 @@ h2{font-size:18px;margin:0 0 10px}
 .buyline{background:var(--soft);border-radius:10px;padding:8px 10px;margin-top:10px;font-size:15px}
 .tags{margin-top:8px}.tag{display:inline-block;font-size:13px;padding:2px 8px;border-radius:20px;background:var(--soft);color:var(--blue);margin:2px 4px 0 0}
 button{font:inherit}
-.btn{background:var(--blue);color:#fff;border:0;border-radius:10px;padding:10px 14px;font-size:16px;width:100%;margin-top:10px}
+.btn{background:var(--blue);color:#fff;border:0;border-radius:12px;padding:12px 16px;min-height:48px;font-size:17px;font-weight:600;width:100%;margin-top:10px;cursor:pointer}
+.btn:active{opacity:.75}.btn:disabled{opacity:.6}
 .btn.ghost{background:transparent;color:var(--blue);border:1px solid var(--blue)}
-.btn.sm{width:auto;padding:6px 12px;font-size:14px;margin:0}
+.btn.sm{width:auto;padding:8px 16px;min-height:42px;font-size:15px;margin:0}
 select.sel{font:inherit;width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg)}
 input{font:inherit;width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg)}
 .row{display:flex;gap:8px}.row>*{flex:1}
 .pl{font-size:26px;font-weight:700}
 .bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:8px 0 4px}.bar i{display:block;height:100%;background:var(--blue)}
 .tabs{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding:0 env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);z-index:20}
-.tabs button{flex:1;border:0;background:none;padding:10px 0 12px;color:var(--mut);font-size:12px;min-width:0}
-.tabs button b{display:block;font-size:20px;line-height:1.2}
+.tabs button{flex:1;border:0;background:none;padding:8px 0 10px;min-height:58px;color:var(--mut);font-size:13px;min-width:0}
+.tabs button b{display:block;font-size:22px;line-height:1.25}
 .tabs button.on{color:var(--blue);font-weight:600}
 .sec{display:none}.sec.on{display:block}
 .check{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}.check:last-child{border:0}
@@ -72,6 +73,19 @@ details summary{cursor:pointer;color:var(--blue);font-size:15px}
 .verdict{flex:0 0 auto;font-size:13px;padding:2px 8px;border-radius:20px;margin-left:8px;align-self:flex-start;white-space:nowrap}
 .v-ok{background:#e3f6ec;color:#11713f}.v-no{background:#fde8e8;color:#a32020}.v-mid{background:#fff3d6;color:#7a4b00}.v-na{background:var(--soft);color:var(--mut)}
 @media (prefers-color-scheme:dark){.v-ok{background:#123524;color:#7ee2a8}.v-no{background:#3a1616;color:#ff9b9b}.v-mid{background:#3a2a0a;color:#ffd58a}}
+.hint{font-size:13px;color:var(--mut);font-weight:400;line-height:1.4;margin-top:1px}
+.focus{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.focus button{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center;color:var(--fg);min-height:86px}
+.focus .t{font-size:13px;color:var(--mut)}.focus .v{font-size:22px;font-weight:700;line-height:1.3}.focus .s{font-size:12px;color:var(--mut)}
+.focus .bad{border-color:var(--red)}.focus .bad .v{color:var(--red)}.focus .good .v{color:var(--green)}
+details.card>summary{font-size:17px;font-weight:600;color:var(--fg);list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:28px}
+details.card>summary::-webkit-details-marker{display:none}
+details.card>summary:after{content:"＋";color:var(--blue);font-weight:400}details.card[open]>summary:after{content:"－"}
+details.card[open]>summary{margin-bottom:10px}
+.menu button{display:flex;align-items:center;gap:12px;width:100%;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:10px;text-align:left;color:var(--fg);min-height:72px}
+.menu button b{font-size:18px;display:block}.menu .ic{font-size:26px;width:34px;text-align:center}.menu .go{margin-left:auto;color:var(--mut);font-size:22px}
+.back{background:none;border:0;color:var(--blue);font-size:17px;padding:6px 0 10px;min-height:44px}
+.ptitle{font-size:22px;font-weight:700;margin:2px 4px 10px}
 .rl{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line)}.rl:last-child{border:0}.rl .s{color:var(--mut);font-size:14px}
 </style>
 </head>
@@ -80,14 +94,16 @@ details summary{cursor:pointer;color:var(--blue);font-size:15px}
 
 <section id="today" class="sec on">
   <div id="light"></div>
+  <div class="focus" id="focus"></div>
   <div class="card" id="todo"></div>
-  <div class="card" id="events"></div>
-  <div class="card" id="alloc"></div>
-  <div class="card" style="padding:12px"><div class="mut">加權指數（藍）與 60 日均線（橘虛線）：藍線在橘線上面＝大盤安全</div><div id="tchart"></div></div>
-  <div class="mut" id="asof" style="margin:8px 4px 12px"></div>
   <div id="live"></div>
   <div id="picks"></div>
   <div id="more"></div>
+  <details class="card" id="whyBox"><summary>為什麼今天這樣做？</summary>
+    <div id="events"></div>
+    <div class="mut" style="margin-top:10px">加權指數（藍）和 60 日均線（橘虛線）：藍線在橘線上面＝大盤安全</div><div id="tchart"></div></details>
+  <details class="card"><summary>我的錢怎麼分？</summary><div id="alloc"></div></details>
+  <div class="mut" id="asof" style="margin:8px 4px 12px"></div>
 </section>
 
 <section id="plans" class="sec">
@@ -105,6 +121,7 @@ details summary{cursor:pointer;color:var(--blue);font-size:15px}
 </section>
 
 <section id="mine" class="sec">
+  <div class="ptitle">我的股票</div>
   <div class="card" id="mineSum"></div>
   <div id="mineList"></div>
   <div class="card"><h2>手動新增</h2>
@@ -115,12 +132,24 @@ details summary{cursor:pointer;color:var(--blue);font-size:15px}
 </section>
 
 <section id="look" class="sec">
+  <div class="ptitle">查股票</div>
   <div class="card"><h2>這檔可以買嗎？</h2>
     <div class="row"><input id="q" placeholder="輸入代號或名稱，例如 2330、0050"><button class="btn sm" id="qb" style="flex:0 0 auto">查詢</button></div></div>
   <div id="qr"></div>
 </section>
 
+<section id="more" class="sec">
+  <div class="ptitle">更多</div>
+  <div class="menu">
+    <button onclick="go('record')"><span class="ic">✓</span><span><b>成績</b><span class="hint">照著網站做，錢變多少？推薦股後來漲跌</span></span><span class="go">›</span></button>
+    <button onclick="go('mind')"><span class="ic">✎</span><span><b>心法</b><span class="hint">你的規則測過的結果、過去的教訓、分析提示詞</span></span><span class="go">›</span></button>
+    <button onclick="go('help')"><span class="ic">?</span><span><b>說明</b><span class="hint">網站怎麼用、為什麼這樣做</span></span><span class="go">›</span></button>
+  </div>
+  <div class="warn">歷史回測不代表未來一定賺錢。本站不是投資建議，請自行判斷。</div>
+</section>
+
 <section id="record" class="sec">
+  <button class="back" onclick="go('more')">‹ 更多</button>
   <div class="card"><h2 id="ledH">照著網站做，100 萬現在剩多少？</h2><div id="ledTop"><div class="mut">載入中…</div></div></div>
   <div class="card"><h2>我的帳本：從我進場那天開始算</h2>
     <div class="mut" style="margin-bottom:8px">填你開始照網站做的日期和金額，上面就會改成你的版本（只存在這支手機）。</div>
@@ -136,6 +165,7 @@ details summary{cursor:pointer;color:var(--blue);font-size:15px}
 </section>
 
 <section id="mind" class="sec">
+  <button class="back" onclick="go('more')">‹ 更多</button>
   <div class="card"><h2>一句話先講結論</h2>
     <div>電腦用 5 年、2,000 多檔股票，把你在對話裡用的做法一條一條測過（都扣了手續費和稅）：</div>
     <div class="check"><span>你的每週短線（週一買、跌 2% 或破 5 日線就賣、週五出場）</span><b class="dn">平均每次賠 0.7%</b></div>
@@ -222,7 +252,8 @@ details summary{cursor:pointer;color:var(--blue);font-size:15px}
 </section>
 
 <section id="help" class="sec">
-  <div class="card"><h2>怎麼用（5 條規則）</h2>
+  <button class="back" onclick="go('more')">‹ 更多</button>
+  <div class="card"><h2>怎麼用（6 條規則）</h2><div class="mut" style="margin-bottom:6px">這是「今天」頁的中期做法。想抱 2 週或 3 個月，看「短中長」分頁。</div>
     <ol class="rules">
       <li><b>看燈號</b>：綠燈才買新股票，紅燈就不買。</li>
       <li><b>買推薦前幾名</b>：每檔約 5 萬，最多同時抱 5～10 檔。</li>
@@ -281,9 +312,7 @@ details summary{cursor:pointer;color:var(--blue);font-size:15px}
   <button data-s="plans"><b>◔</b>短中長</button>
   <button data-s="mine"><b>▤</b>我的股票</button>
   <button data-s="look"><b>⌕</b>查股票</button>
-  <button data-s="record"><b>✓</b>成績</button>
-  <button data-s="mind"><b>✎</b>心法</button>
-  <button data-s="help"><b>?</b>說明</button>
+  <button data-s="more"><b>☰</b>更多</button>
 </nav>
 
 <script>
@@ -293,12 +322,13 @@ const pct=(v,d=1)=>v==null||isNaN(v)?'—':(v>0?'+':'')+(v*100).toFixed(d)+'%';
 const cls=v=>v>0?'up':v<0?'dn':'';
 const money=v=>(v<0?'-':v>0?'+':'')+Math.abs(Math.round(v)).toLocaleString()+' 元';
 const stars=n=>'★'.repeat(n)+'☆'.repeat(5-n);
-let T,S=[];
+let T,S=[],SP=Promise.resolve([]);
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
-document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
-  document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
-  document.querySelectorAll('.sec').forEach(x=>x.classList.toggle('on',x.id===b.dataset.s));
-  if(b.dataset.s==='mine')renderMine(); if(b.dataset.s==='plans'&&T)renderPlans(); if(b.dataset.s==='today'&&T)renderToday(); window.scrollTo(0,0);});
+function go(sec){const tab=['record','mind','help'].includes(sec)?'more':sec;
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x.dataset.s===tab));
+  document.querySelectorAll('.sec').forEach(x=>x.classList.toggle('on',x.id===sec));
+  if(sec==='mine')renderMine(); if(sec==='plans'&&T)renderPlans(); if(sec==='today'&&T)renderToday(); window.scrollTo(0,0)}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>go(b.dataset.s));
 
 function sharesFor(px){return Math.max(1,Math.floor(UNIT/(px*(1+FEE))))}
 function lots(sh){const z=Math.floor(sh/1000),r=sh%1000;return (z?z+' 張':'')+(z&&r?' ':'')+(r?r+' 股':'')}
@@ -311,9 +341,10 @@ function reasons(c){const f=c.factors,r=[];
 
 async function load(){
   const v='?t='+Date.now();
+  SP=fetch('data/stocks.json'+v).then(r=>r.json()).then(j=>{S=j;return j}).catch(()=>[]);
   T=await (await fetch('data/today.json'+v)).json();
-  S=await (await fetch('data/stocks.json'+v)).json();
   renderToday(); renderRecord(); taiexChart();
+  await SP; const on=(document.querySelector('.sec.on')||{}).id; if(on==='today')renderToday(); if(on==='mine')renderMine();
 }
 const WD='日一二三四五六';
 function nextTD(d){if(T&&T.next_td){const x=new Date(T.next_td+'T00:00:00');return `${x.getMonth()+1}/${x.getDate()}（${WD[x.getDay()]}）`}const x=new Date(d+'T00:00:00');do{x.setDate(x.getDate()+1)}while(x.getDay()%6===0);return `${x.getMonth()+1}/${x.getDate()}（${WD[x.getDay()]}）`}
@@ -341,7 +372,7 @@ function planList(k){const p=PLANS[k];return (T.candidates||[]).filter(c=>!p.rev
 function renderPlans(){
   document.querySelectorAll('#planTabs button').forEach(b=>{b.classList.toggle('on',b.dataset.p===PLAN);b.onclick=()=>{PLAN=b.dataset.p;renderPlans()}});
   const p=PLANS[PLAN],mk=PMODE[PLAN],m=p.modes[mk],b=m.bt,L=planList(PLAN),fri=new Date(T.date+'T00:00:00').getDay()===5;
-  const row=(a,v,c)=>`<div class="check"><span style="flex:0 0 auto;margin-right:12px">${a}</span><b class="${c||''}" style="text-align:right">${v}</b></div>`, f=x=>(x>0?'+':'')+x.toFixed(1)+'%';
+  const row=(a,v,c,h)=>`<div class="check"><span style="flex:0 0 auto;margin-right:12px;max-width:55%">${a}${h?`<div class="hint">${h}</div>`:''}</span><b class="${c||''}" style="text-align:right">${v}</b></div>`, f=x=>(x>0?'+':'')+x.toFixed(1)+'%';
   let head;
   if(!T.can_enter)head='<div class="warn" style="margin:0 0 8px">今天燈號是紅的：不買新股票，清單先看看就好。</div>';
   else if(PLAN==='s'&&!fri)head=`<div class="when" style="margin:0 0 8px">今天不是週五。短期只在<b>週五收盤後</b>選股，下週一開盤買。下面是今天符合的股票，先看看。</div>`;
@@ -358,9 +389,9 @@ function renderPlans(){
     ${row('大盤條件','加權指數在 60 日線上才買新股票')}</div>
   <div class="card"><h2>回測成績（${p.name}・${m.label}）</h2>
     <div class="mut" style="margin-bottom:4px">2021/12～2026/11，${b.n} 次買賣，每次都扣手續費和稅</div>
-    ${row('勝率（10 次贏幾次）',`${b.win}%`)}${row('每次平均',f(b.avg),b.avg>0?'up':'dn')}
-    ${row('股票部分一年平均',f(b.ann),b.ann>0?'up':'dn')}${row('最慘從高點跌多少',f(b.dd),'dn')}
-    ${row('前半段／後半段一年平均',`${f(b.h1)}／${f(b.h2)}`)}${row('對照：0050 買進放著','+27.7%（最慘 −34.0%）')}
+    ${row('勝率',`${b.win}%`,'','10 次買賣裡，有幾次是賺錢的')}${row('每次平均',f(b.avg),b.avg>0?'up':'dn','每買一次平均賺多少（已扣費用）')}
+    ${row('一年平均',f(b.ann),b.ann>0?'up':'dn','照這套做一整年，股票平均賺多少')}${row('最慘跌多少',f(b.dd),'dn','最倒楣的時候，從最高點往下掉多少')}
+    ${row('前半段／後半段',`${f(b.h1)}／${f(b.h2)}`,'','分兩段看都賺，才不是運氣')}${row('對照：0050 買進放著','+27.7%（最慘 −34.0%）')}
     <div class="mut" style="margin-top:6px">${p.note}</div></div>
   <div class="card"><h2>今天符合的股票</h2>${head}${stocks}${L.length>10?`<div class="mut" style="margin-top:6px">還有 ${L.length-10} 檔，照順序買前面的就好</div>`:''}</div>
   <div class="card"><h2>我用這套買的股票</h2>${mine||'<div class="mut">還沒有。按上面的「我買了」，網站會幫你算哪天賣、停損價。</div>'}</div>`;
@@ -401,8 +432,12 @@ function renderToday(){
   else st.push(['wait','新股票：不買','觀察名單照常更新，等燈號變綠再買']);
   const keep=HS.filter(h=>!h.stop&&!h.tp&&!h.due); if(keep.length)st.push(['wait',`其他 ${keep.length} 檔：繼續抱著`,keep.map(h=>`${h.name} 第${h.d}天`).join('、')+'。小跌不要賣']);
   if(!HS.length)st.push(['wait','記錄你手上的股票','到「我的股票」新增，網站才能提醒你什麼時候該賣']);
+  const nSell=HS.filter(h=>h.stop||h.tp||h.due).length, nBuy=T.can_enter?Math.min(10,T.candidates.length,Math.max(0,10-HS.filter(h=>!h.stop&&!h.tp&&!h.due).length)):0;
+  $('#focus').innerHTML=`<button class="${nSell?'bad':''}" onclick="go('mine')"><div class="t">要賣</div><div class="v">${nSell} 檔</div><div class="s">${nSell?'點我看是哪幾檔':'手上沒有要賣的'}</div></button>
+    <button class="${nBuy?'good':''}" onclick="document.getElementById('picks').scrollIntoView({behavior:'smooth'})"><div class="t">新股票</div><div class="v">${nBuy?'買 '+nBuy+' 檔':'不買'}</div><div class="s">${nBuy?'13:25～13:30 買':'今天休息'}</div></button>
+    <button class="${H50?'good':'bad'}" onclick="document.getElementById('todo').scrollIntoView({behavior:'smooth'})"><div class="t">0050</div><div class="v">${H50?'抱著':'換現金'}</div><div class="s">${H50?'大盤安全':'大盤轉弱'}</div></button>`;
   const W=(T.warn||[]);
-  $('#todo').innerHTML=(W.length?`<div class="warn" style="margin:0 0 10px">⚠ ${W.join('<br>⚠ ')}</div>`:'')+`<h2>步驟（由上往下做）</h2><ol class="steps">${st.map(([k,a,b])=>`<li class="${k}"><div class="act">${a}</div><div class="sub">${b}</div></li>`).join('')}</ol>
+  $('#todo').innerHTML=(W.length?`<div class="warn" style="margin:0 0 10px">⚠ ${W.join('<br>⚠ ')}</div>`:'')+`<h2>今天照這個順序做</h2><ol class="steps">${st.map(([k,a,b])=>`<li class="${k}"><div class="act">${a}</div><div class="sub">${b}</div></li>`).join('')}</ol>
     <div class="mut" style="margin-top:6px">早上 06:40 會依昨晚美股再更新一次，下單前再看一眼。</div>`;
 
   // ---- what happened ----
@@ -417,12 +452,12 @@ function renderToday(){
   ev.push(['na',`符合條件的股票 ${T.n_cand} 檔`,'接近一年新高、成交量夠、不是處置股。星星越多（營收、毛利變好）越優先']);
   const need=[]; if(!T.mkt_up)need.push(`加權指數收在 ${Math.round(t.ma60).toLocaleString()} 點以上（還要漲 ${pct(t.ma60/t.close-1)}）`);
   if(usBad)need.push('前一晚費半跌不到 3%、台積電 ADR 跌不到 2%'); if(bigBad)need.push('期貨大戶離開紅區');
-  $('#events').innerHTML=`<h2>發生什麼事（${T.date.slice(5).replace('-','/')} 收盤）</h2>${ev.map(([k,a,b])=>`<div class="ev"><span class="dot ${k}"></span><div style="flex:1"><div class="h">${a}</div><div class="so">${b}</div></div></div>`).join('')}
+  $('#events').innerHTML=`<h2 style="font-size:16px">發生什麼事（${T.date.slice(5).replace('-','/')} 收盤）</h2>${ev.map(([k,a,b])=>`<div class="ev"><span class="dot ${k}"></span><div style="flex:1"><div class="h">${a}</div><div class="so">${b}</div></div></div>`).join('')}
     ${need.length?`<div class="when"><b>什麼時候會變綠燈？</b>以下全部做到：<br>・${need.join('<br>・')}</div>`:''}`;
 
   // ---- allocation with user's capital ----
   const cap=store('cap')||1700000, slots=Math.min(10,Math.floor(cap*0.3/UNIT)), sAmt=slots*UNIT;
-  $('#alloc').innerHTML=`<h2>我的錢怎麼分</h2>
+  $('#alloc').innerHTML=`<div class="mut" style="margin-bottom:6px">輸入你全部要拿來投資的錢，網站幫你算股票、0050、現金各放多少。</div>
    <div class="row" style="align-items:center"><span class="mut" style="flex:0 0 auto">總資金</span><input id="cap" inputmode="numeric" value="${cap}"></div>
    <div class="check"><span>個股（每檔 5 萬，最多 ${slots} 檔）</span><b>${sAmt.toLocaleString()} 元　${T.can_enter?'可買':'今天不買'}</b></div>
    <div class="check"><span>0050</span><b>${H50?Math.round(cap*0.49).toLocaleString()+' 元　持有':'0 元　換現金'}</b></div>
@@ -432,8 +467,9 @@ function renderToday(){
 
   $('#asof').textContent=`資料：${T.date} 收盤・更新於 ${tpeTime(T.generated)}（台北時間；每個交易日 18:15 與 06:30 自動更新）`;
   const L=T.candidates, top=L.slice(0,5);
-  $('#picks').innerHTML=(T.can_enter?'<h2 style="margin:4px 4px 10px">今天推薦（由上往下買）</h2>':'<h2 style="margin:4px 4px 10px">觀察名單（今天不買，先看看）</h2>')+
-    (top.map((c,i)=>pickCard(c,i)).join('')||'<div class="card mut">今天沒有符合條件的股票</div>');
+  const cards=top.map((c,i)=>pickCard(c,i)).join('')||'<div class="card mut">今天沒有符合條件的股票</div>';
+  $('#picks').innerHTML=T.can_enter?'<h2 style="margin:4px 4px 10px">今天推薦（由上往下買）</h2>'+cards
+    :`<details class="card" style="background:transparent;border-style:dashed"><summary>觀察名單：今天不買，先看看（${L.length} 檔）</summary>${cards}</details>`;
   $('#more').innerHTML=L.length>5?`<details class="card"><summary>還有 ${L.length-5} 檔也符合（分數較低）</summary>${L.slice(5).map(c=>`<div class="check"><span>${c.name} <span class="mut">${c.id}</span></span><span><span class="stars">${stars(c.score)}</span> ${c.close}</span></div>`).join('')}</details>`:'';
 }
 function pickCard(c,i){
@@ -478,19 +514,19 @@ async function renderMine(){
       <div class="check"><span>現價${q&&q.last?`（即時 ${LIVEAT.slice(0,5)}）`:''}</span><b>${now??'—'} <span class="${cls(dayChg)}" style="font-size:14px">${dayChg==null?'':'今日 '+pct(dayChg)}</span></b></div>
       <div class="check"><span>買進價・股數</span><b>${h.px}・${lots(h.sh)}</b></div>
       <div class="check"><span>做法</span><b>${R.tag}</b></div>
-      <div class="check"><span>停損價（跌 ${Math.round(R.stop*100)}%）</span><b>${stopPx}${now?` <span class="mut" style="font-size:13px">還差 ${pct(stopPx/now-1)}</span>`:''}</b></div>
-      ${tpPx?`<div class="check"><span>先賣價（漲 ${Math.round(R.tp*100)}%）</span><b>${tpPx}</b></div>`:''}
-      <div class="check"><span>預計賣出</span><b>${addBD(h.dt,N)}${left>0?`（剩 ${left} 個交易日）`:'（已到期）'}</b></div>
+      <div class="check"><span>停損價（跌 ${Math.round(R.stop*100)}%）<div class="hint">跌到這裡就賣，避免越賠越多</div></span><b>${stopPx}${now?` <span class="mut" style="font-size:13px">還差 ${pct(stopPx/now-1)}</span>`:''}</b></div>
+      ${tpPx?`<div class="check"><span>先賣價（漲 ${Math.round(R.tp*100)}%）<div class="hint">漲到這裡就賣，先把賺的放口袋</div></span><b>${tpPx}</b></div>`:''}
+      <div class="check"><span>預計賣出<div class="hint">到這天 13:25～13:30 賣掉</div></span><b>${addBD(h.dt,N)}${left>0?`（剩 ${left} 個交易日）`:'（已到期）'}</b></div>
       <div class="bar"><i style="width:${Math.min(100,d/N*100)}%"></i></div>
       <div class="row" style="margin-top:6px"><button class="btn ghost" style="margin:0" onclick="toggleChart(this,'${h.id}')">看走勢圖</button><div style="flex:0 0 0"></div><button class="btn sm ghost" style="flex:0 0 auto" onclick="delHold(${i})">刪除</button></div><div></div>${weiPanel(h.id,h.px,h.sh)}</div>`)}
   $('#mineList').innerHTML=cards.join('');
-  $('#mineSum').innerHTML=`<div class="mut">目前總損益（已扣手續費、稅）${LIVEAT?'・即時':''}</div><div class="pl ${cls(tot)}">${money(tot)}</div>
+  $('#mineSum').innerHTML=`<div class="mut">如果現在全部賣掉，扣完手續費和稅：${LIVEAT?'（即時）':''}</div><div class="pl ${cls(tot)}">${money(tot)}</div>
     <div class="mut">共 ${H.length} 檔・投入約 ${Math.round(cost).toLocaleString()} 元・報酬 ${pct(tot/cost)}</div>
     ${todo?`<div class="warn">今天有 ${todo} 檔要賣（看紅色標籤）</div>`:'<div class="mut" style="margin-top:4px">今天沒有要賣的股票，照常抱著。</div>'}`;
 }
 function delHold(i){if(!confirm('刪除這筆？'))return;const H=store('holds')||[];H.splice(i,1);store('holds',H);renderMine()}
 function lookup(){
-  const q=$('#q').value.trim();if(!q)return;const c=S.find(x=>x.id===q)||S.find(x=>x.name&&x.name.includes(q));
+  const q=$('#q').value.trim();if(!q)return;if(!S.length){$('#qr').innerHTML='<div class="card mut">資料載入中…</div>';SP.then(()=>S.length&&lookup());return}const c=S.find(x=>x.id===q)||S.find(x=>x.name&&x.name.includes(q));
   if(!c){$('#qr').innerHTML='<div class="card mut">找不到這個代號或名稱（上市櫃股票與 ETF 都可以查）</div>';return}
   if(c.etf){const H50=(T.etf_hold===undefined)?T.mkt_up:T.etf_hold, is50=c.id==='0050';
     $('#qr').innerHTML=`<div class="light ${is50?(H50?'go':'stop'):'go'}" style="${is50?'':'background:var(--blue)'}"><div class="big">${is50?(H50?'0050：可以持有':'0050：先換現金'):'ETF'}</div><div class="why">${c.name} ${c.id}・收盤 ${c.close}</div></div>

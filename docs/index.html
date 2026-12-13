@@ -74,6 +74,9 @@ details summary{cursor:pointer;color:var(--blue);font-size:15px}
 .v-ok{background:#e3f6ec;color:#11713f}.v-no{background:#fde8e8;color:#a32020}.v-mid{background:#fff3d6;color:#7a4b00}.v-na{background:var(--soft);color:var(--mut)}
 @media (prefers-color-scheme:dark){.v-ok{background:#123524;color:#7ee2a8}.v-no{background:#3a1616;color:#ff9b9b}.v-mid{background:#3a2a0a;color:#ffd58a}}
 .hint{font-size:13px;color:var(--mut);font-weight:400;line-height:1.4;margin-top:1px}
+.only{font-size:14px;color:var(--mut);text-align:center;margin:0 0 8px}
+.pp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}.pp button{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:12px;padding:10px 4px;min-height:76px;font:inherit}.pp b{display:block;font-size:17px}.pp span{display:block;font-size:12px;color:var(--mut)}.pp .on{background:var(--blue);border-color:var(--blue);color:#fff}.pp .on span{color:#fff;opacity:.9}
+#today.nochoice #light,#today.nochoice #light~*{display:none}
 .focus{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
 .focus button{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center;color:var(--fg);min-height:86px}
 .focus .t{font-size:13px;color:var(--mut)}.focus .v{font-size:22px;font-weight:700;line-height:1.3}.focus .s{font-size:12px;color:var(--mut)}
@@ -93,12 +96,14 @@ details.card[open]>summary{margin-bottom:10px}
 <main>
 
 <section id="today" class="sec on">
+  <div class="only">每天只要看這一頁</div>
+  <div class="card" id="pickPlan"></div>
   <div id="light"></div>
   <div class="focus" id="focus"></div>
   <div class="card" id="todo"></div>
   <div id="live"></div>
   <div id="picks"></div>
-  <div id="more"></div>
+  <div id="morePicks"></div>
   <details class="card" id="whyBox"><summary>為什麼今天這樣做？</summary>
     <div id="events"></div>
     <div class="mut" style="margin-top:10px">加權指數（藍）和 60 日均線（橘虛線）：藍線在橘線上面＝大盤安全</div><div id="tchart"></div></details>
@@ -107,7 +112,8 @@ details.card[open]>summary{margin-bottom:10px}
 </section>
 
 <section id="plans" class="sec">
-  <div class="card"><h2>短期、中期、長期：三套做法</h2>
+  <button class="back" onclick="go('more')">‹ 更多</button>
+  <div class="card"><h2>短期、中期、長期：三套做法比較</h2>
     <div>把你所有心法和網站做法，用 5 年、2,000 多檔股票測過（都扣了手續費和稅），每種期間挑出最好的一套。</div>
     <div class="rng" id="planTabs"><button data-p="s">短期<br><span style="font-size:11px">抱 2 週</span></button><button data-p="m" class="on">中期<br><span style="font-size:11px">抱 1 個月</span></button><button data-p="l">長期<br><span style="font-size:11px">抱 3 個月</span></button></div>
   </div>
@@ -142,6 +148,7 @@ details.card[open]>summary{margin-bottom:10px}
 <section id="more" class="sec">
   <div class="ptitle">更多</div>
   <div class="menu">
+    <button onclick="go('plans')"><span class="ic">◔</span><span><b>三套做法比較</b><span class="hint">短期、中期、長期各賺多少？想換一套來這裡看</span></span><span class="go">›</span></button>
     <button onclick="go('record')"><span class="ic">✓</span><span><b>成績</b><span class="hint">照著網站做，錢變多少？推薦股後來漲跌</span></span><span class="go">›</span></button>
     <button onclick="go('mind')"><span class="ic">✎</span><span><b>心法</b><span class="hint">你的規則測過的結果、過去的教訓、分析提示詞</span></span><span class="go">›</span></button>
     <button onclick="go('help')"><span class="ic">?</span><span><b>說明</b><span class="hint">網站怎麼用、為什麼這樣做</span></span><span class="go">›</span></button>
@@ -180,7 +187,7 @@ details.card[open]>summary{margin-bottom:10px}
     <div class="check"><span>中期：網站現行，一年新高，抱 20 天</span><b class="up">+31.0%（勝率 42%）</b></div>
     <div class="check"><span>長期：一年新高＋營收年增 20%，抱 3 個月</span><b class="up">+37.5%（勝率 36%）</b></div>
     <div class="check"><span>對照：0050 買進放著</span><b>+27.7%</b></div>
-    <div class="mut" style="margin-top:6px">抱越久越好賺；短期打不贏 0050。「漲到某價先賣」勝率變高但賺比較少。規則、今天的股票和出場提醒都在「短中長」分頁。完整表格：<a href="https://github.com/xsos32-design/stock-model/blob/main/results/three_terms.md">three_terms.md</a></div>
+    <div class="mut" style="margin-top:6px">抱越久越好賺；短期打不贏 0050。「漲到某價先賣」勝率變高但賺比較少。在「今天」頁最上面選一套，買哪幾檔、哪天賣就會照那套提醒。完整表格：<a href="https://github.com/xsos32-design/stock-model/blob/main/results/three_terms.md">three_terms.md</a></div>
   </div>
 
   <div class="card"><h2>選股條件測試（12/13）</h2>
@@ -254,7 +261,7 @@ details.card[open]>summary{margin-bottom:10px}
 
 <section id="help" class="sec">
   <button class="back" onclick="go('more')">‹ 更多</button>
-  <div class="card"><h2>怎麼用（6 條規則）</h2><div class="mut" style="margin-bottom:6px">這是「今天」頁的中期做法。想抱 2 週或 3 個月，看「短中長」分頁。</div>
+  <div class="card"><h2>怎麼用（6 條規則）</h2><div class="mut" style="margin-bottom:6px">「今天」頁會照你選的那一套（短期、中期或長期）給清單。下面 6 條是中期的做法。</div>
     <ol class="rules">
       <li><b>看燈號</b>：綠燈才買新股票，紅燈就不買。</li>
       <li><b>買推薦前幾名</b>：每檔約 5 萬，最多同時抱 5～10 檔。</li>
@@ -310,7 +317,6 @@ details.card[open]>summary{margin-bottom:10px}
 
 <nav class="tabs">
   <button data-s="today" class="on"><b>◉</b>今天</button>
-  <button data-s="plans"><b>◔</b>短中長</button>
   <button data-s="mine"><b>▤</b>我的股票</button>
   <button data-s="look"><b>⌕</b>查股票</button>
   <button data-s="more"><b>☰</b>更多</button>
@@ -325,7 +331,7 @@ const money=v=>(v<0?'-':v>0?'+':'')+Math.abs(Math.round(v)).toLocaleString()+' �
 const stars=n=>'★'.repeat(n)+'☆'.repeat(5-n);
 let T,S=[],SP=Promise.resolve([]);
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
-function go(sec){const tab=['record','mind','help'].includes(sec)?'more':sec;
+function go(sec){const tab=['record','mind','help','plans'].includes(sec)?'more':sec;
   document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x.dataset.s===tab));
   document.querySelectorAll('.sec').forEach(x=>x.classList.toggle('on',x.id===sec));
   if(sec==='mine')renderMine(); if(sec==='plans'&&T)renderPlans(); if(sec==='today'&&T)renderToday(); window.scrollTo(0,0)}
@@ -368,21 +374,12 @@ const PLANS={
    modes:{r:{label:'報酬優先',stop:.10,tp:null,how:'跌 10% 停損，其他時候抱滿 3 個月',bt:{n:254,win:36,avg:8.1,ann:37.5,dd:-22.6,h1:37.8,h2:36.6}},
           w:{label:'勝率優先',stop:.20,tp:null,how:'停損放寬到跌 20%，其他時候抱滿 3 個月',bt:{n:175,win:49,avg:10.8,ann:35.5,dd:-30.6,h1:34.9,h2:35.7}}},
    note:'5 年裡最賺、前後兩段都穩的一套。但 2024/11 之後 0050 漲更多（約 +48%）。抱 6 個月沒有更好（+29.9%）。勝率優先版一次可能賠到 20%，心臟要夠大。'}};
-let PLAN='m',PMODE={s:'r',m:'r',l:'r'};
+let PLAN='m',PMODE={s:'r',m:'r',l:'r'};{const mp=(()=>{try{return JSON.parse(localStorage.getItem('myplan')||'null')}catch(e){return null}})();if(mp&&PLANS[mp.p]){PLAN=mp.p;PMODE[mp.p]=mp.m||'r'}}
 function planList(k){const p=PLANS[k];return (T.candidates||[]).filter(c=>!p.rev||(c.yoy!=null&&c.yoy>=0.2))}
 function renderPlans(){
   document.querySelectorAll('#planTabs button').forEach(b=>{b.classList.toggle('on',b.dataset.p===PLAN);b.onclick=()=>{PLAN=b.dataset.p;renderPlans()}});
-  const p=PLANS[PLAN],mk=PMODE[PLAN],m=p.modes[mk],b=m.bt,L=planList(PLAN),fri=new Date(T.date+'T00:00:00').getDay()===5;
+  const p=PLANS[PLAN],mk=PMODE[PLAN],m=p.modes[mk],b=m.bt,MP=store('myplan'),cur=MP&&MP.p===PLAN&&(MP.m||'r')===mk;
   const row=(a,v,c,h)=>`<div class="check"><span style="flex:0 0 auto;margin-right:12px;max-width:55%">${a}${h?`<div class="hint">${h}</div>`:''}</span><b class="${c||''}" style="text-align:right">${v}</b></div>`, f=x=>(x>0?'+':'')+x.toFixed(1)+'%';
-  let head;
-  if(!T.can_enter)head='<div class="warn" style="margin:0 0 8px">今天燈號是紅的：不買新股票，清單先看看就好。</div>';
-  else if(PLAN==='s'&&!fri)head=`<div class="when" style="margin:0 0 8px">今天不是週五。短期只在<b>週五收盤後</b>選股，下週一開盤買。下面是今天符合的股票，先看看。</div>`;
-  else head=`<div class="when" style="margin:0 0 8px">${PLAN==='s'?'這是週五清單：':''}${p.buy}。每檔約 5 萬，一共最多 10 檔（三套加起來）。</div>`;
-  const stocks=L.slice(0,10).map((c,i)=>{const sh=sharesFor(c.close);return `<div class="check"><span>${i+1}. <b>${c.name}</b> <span class="mut">${c.id}</span><br><span class="mut" style="font-size:13px">收盤 ${c.close}・月營收年增 ${c.yoy==null?'—':pct(c.yoy)}</span></span>
-    <span>${T.can_enter?`<button class="btn sm" onclick="planBuy('${c.id}',${c.close},'${PLAN}')">我買了</button>`:''}</span></div>`}).join('')||'<div class="mut">今天沒有符合的股票</div>';
-  const mine=holdStatus().filter(h=>(h.plan||'m')===PLAN).map(h=>{const sp=(h.px*(1-h.R.stop)).toFixed(2),tp=h.R.tp?(h.px*(1+h.R.tp)).toFixed(2):null,
-      st=h.stop?'<b class="dn">停損：開盤賣</b>':h.tp?'<b class="up">賺到了：賣出</b>':h.due?'<b class="dn">今天收盤前賣</b>':`第 ${h.d} 天`;
-    return `<div class="check"><span><b>${h.name}</b> <span class="mut">${h.R.tag}</span><br><span class="mut" style="font-size:13px">停損 ${sp}${tp?'・先賣 '+tp:''}・${addBD(h.dt,h.R.days)} 賣</span></span><span>${st}</span></div>`}).join('');
   $('#planBody').innerHTML=`<div class="card"><h2>${p.name}：一句話</h2><div style="font-size:17px">${p.kid}</div>
     <div class="rng" style="margin-top:10px">${['r','w'].map(k=>`<button data-m="${k}" class="${k===mk?'on':''}">${p.modes[k].label}</button>`).join('')}</div>
     ${row('選什麼股票',`<span style="font-weight:400;font-size:14px">${p.pick}</span>`)}
@@ -394,8 +391,7 @@ function renderPlans(){
     ${row('一年平均',f(b.ann),b.ann>0?'up':'dn','照這套做一整年，股票平均賺多少')}${row('最慘跌多少',f(b.dd),'dn','最倒楣的時候，從最高點往下掉多少')}
     ${row('前半段／後半段',`${f(b.h1)}／${f(b.h2)}`,'','分兩段看都賺，才不是運氣')}${row('對照：0050 買進放著','+27.7%（最慘 −34.0%）')}
     <div class="mut" style="margin-top:6px">${p.note}</div></div>
-  <div class="card"><h2>今天符合的股票</h2>${head}${stocks}${L.length>10?`<div class="mut" style="margin-top:6px">還有 ${L.length-10} 檔，照順序買前面的就好</div>`:''}</div>
-  <div class="card"><h2>我用這套買的股票</h2>${mine||'<div class="mut">還沒有。按上面的「我買了」，網站會幫你算哪天賣、停損價。</div>'}</div>`;
+  <div class="card">${cur?`<div class="good" style="font-weight:700;text-align:center">✓ 你現在每天用的就是這套</div>`:`<button class="btn" onclick="setMyPlan('${PLAN}','${mk}')">每天就用這套（${p.name}・${m.label}）</button><div class="hint" style="text-align:center">按了以後，「今天」頁就照這套告訴你買哪幾檔、哪天賣。已經買的股票還是照它們原本的做法提醒。</div>`}</div>`;
   document.querySelectorAll('#planBody [data-m]').forEach(x=>x.onclick=()=>{PMODE[PLAN]=x.dataset.m;renderPlans()});
   const cap=store('cap')||1700000,sl=x=>Math.min(10,Math.floor(cap*x/UNIT));
   $('#planMoney').innerHTML=`<h2>放多少錢在股票？</h2>
@@ -404,22 +400,35 @@ function renderPlans(){
     ${row('網站 11 年測試（有加美股、期貨大戶濾網）','股票放 30%，最慘約 −13%')}
     <div class="mut" style="margin-top:6px">你的總資金 ${cap.toLocaleString()} 元：股票放 10% ≈ ${sl(.1)} 檔、20% ≈ ${sl(.2)} 檔、30% ≈ ${sl(.3)} 檔（每檔 5 萬）。0050 照「今天」頁放 49%，大盤跌破 60 日線就換現金。新手建議從 10～20% 開始。</div>`;
 }
-function planBuy(id,px,k){let mode=PMODE[k];if(k==='s'){const v=prompt('實際買進價（週一開盤價）',px);if(v===null)return;px=+v||px}
-  const now=tpeNow().date,fri=new Date(T.date+'T00:00:00').getDay()===5,dt=now>T.date?now:(k==='s'&&fri?T.next_td:T.date);
-  addHold(id,px,sharesFor(px),dt,k,mode);renderPlans()}
+function entryDt(k){const now=tpeNow().date,fri=new Date(T.date+'T00:00:00').getDay()===5;return now>T.date?now:(k==='s'&&fri?T.next_td:T.date)}
+function planBuy(id,px,k,mode){if(k==='s'){const v=prompt('實際買進價（週一開盤成交價）',px);if(v===null)return;px=+v||px}
+  addHold(id,px,sharesFor(px),entryDt(k),k,mode||'r')}
+function setMyPlan(p,m){store('myplan',{p,m:m||'r'});PLAN=p;PMODE[p]=m||'r';go('today')}
+function renderPickPlan(){const MP=store('myplan'),k=MP&&MP.p;
+  $('#today').classList.toggle('nochoice',!MP);
+  $('#pickPlan').innerHTML=`<h2 style="margin-bottom:2px">${MP?'我用哪一套':'第一次用：先選一套'}</h2>
+   <div class="hint">${MP?'想換隨時點別的。已經買的股票還是照它們原本的做法提醒賣出。':'選好就會出現今天要做的事。之後打開會記得，隨時可以改。不知道選哪個就選中期（網站原本的做法）。'}</div>
+   <div class="pp">${['s','m','l'].map(x=>{const P=PLANS[x],md=(k===x?MP.m:'r')||'r',bt=P.modes[md].bt;return `<button class="${k===x?'on':''}" onclick="setMyPlan('${x}','${md}')"><b>${P.name}</b><span>抱 ${x==='s'?'2 週':x==='m'?'1 個月':'3 個月'}</span><span>回測一年 ${bt.ann>0?'+':''}${bt.ann.toFixed(0)}%</span></button>`}).join('')}</div>
+   ${MP&&MP.m==='w'?`<div class="hint" style="margin-top:6px">你選的是勝率優先版：${PLANS[k].modes.w.how}</div>`:''}
+   <button class="btn ghost sm" style="margin-top:8px" onclick="go('plans')">三套差在哪？看比較</button>`}
 function rule(h){const p=PLANS[h.plan||'m']||PLANS.m,m=p.modes[h.mode||'r']||p.modes.r;return {p,m,days:p.days,stop:m.stop,tp:m.tp,tag:p.name+'・'+m.label}}
 function holdStatus(){const H=store('holds')||[];return H.map(h=>{const c=S.find(x=>x.id===h.id)||{},now=c.close,d=tdays(h.dt),R=rule(h);
   return {...h,R,name:c.name||h.id,now,d,stop:now&&now<=h.px*(1-R.stop),tp:!!(R.tp&&now&&now>=h.px*(1+R.tp)),due:d>=R.days-1}})}
 function tpeTime(g){const d=new Date((g||'').replace(' UTC','Z').replace(' ','T'));if(isNaN(d))return g||'—';const p=new Intl.DateTimeFormat('zh-TW',{timeZone:'Asia/Taipei',month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit',hour12:false}).format(d);return p}
 function renderToday(){
+  renderPickPlan();
+  const MP=store('myplan')||{p:'m',m:'r'},PK=MP.p,P=PLANS[PK]||PLANS.m,PM=P.modes[MP.m]||P.modes.r,PL=planList(PK);
+  const isFri=new Date(T.date+'T00:00:00').getDay()===5,shortOff=PK==='s'&&!isFri,canBuy=T.can_enter&&!shortOff,BT=PK==='s'?'9:00 開盤':'13:25～13:30';
   const t=T.taiex, gap=t.close/t.ma60-1, us=T.us||{}, sox=us['費半SOX'], tsm=us['台積電ADR'], big=T.big||{};
   const H50=(T.etf_hold===undefined)?T.mkt_up:T.etf_hold, day=nextTD(T.date);
   const usBad=(sox&&sox.chg<=-0.03)||(tsm&&tsm.chg<=-0.02), bigBad=!!big.low;
   const why=[]; if(!T.mkt_up)why.push('大盤跌破 60 日線'); if(usBad)why.push('昨晚美股大跌'); if(bigBad)why.push('期貨大戶偏空');
   const UPD=tpeTime(T.generated), STAMP=`<div style="font-size:13px;opacity:.85;margin-top:8px">🕒 更新於 ${UPD}・${T.date.slice(5).replace('-','/')} 收盤資料</div>`;
-  $('#light').innerHTML=T.can_enter
-    ?`<div class="light go"><div class="mut" style="color:#fff;opacity:.85">${day} 要做的事</div><div class="big">可以買新股票</div><div class="why">照下面步驟做，13:25～13:30 下單</div>${STAMP}</div>`
-    :`<div class="light stop"><div class="mut" style="color:#fff;opacity:.85">${day} 要做的事</div><div class="big">不買新股票</div><div class="why">原因：${why.join('、')}<br>手上股票照規則處理就好（看下面步驟）</div>${STAMP}</div>`;
+  if(T.can_enter&&shortOff)why.push('你用短期：只在週一開盤買（看週五收盤後的清單）');
+  const LBL=`<div class="mut" style="color:#fff;opacity:.85">${day} 要做的事・你用${P.name}</div>`;
+  $('#light').innerHTML=canBuy
+    ?`<div class="light go">${LBL}<div class="big">可以買新股票</div><div class="why">照下面步驟做，${BT}${PK==='s'?'用市價':''}下單</div>${STAMP}</div>`
+    :`<div class="light stop">${LBL}<div class="big">不買新股票</div><div class="why">原因：${why.join('、')}<br>手上股票照規則處理就好（看下面步驟）</div>${STAMP}</div>`;
 
   // ---- to-do list ----
   const st=[], HS=holdStatus();
@@ -427,15 +436,16 @@ function renderToday(){
   HS.filter(h=>!h.stop&&h.tp).forEach(h=>st.push(['sell',`賣出 ${h.name}（賺到 ${Math.round(h.R.tp*100)}%）`,`${h.R.tag}：漲到 ${(h.px*(1+h.R.tp)).toFixed(2)} 就賣。沒掛單的話開盤賣掉`]));
   HS.filter(h=>!h.stop&&!h.tp&&h.due).forEach(h=>st.push(['sell',`賣出 ${h.name}（抱滿 ${h.R.days} 天）`,`13:25～13:30 用收盤價賣出。買 ${h.px} → 現在 ${h.now??'—'}`]));
   st.push(H50?['buy','0050：繼續持有','沒有的話，可以用總資金的 49% 買進']:['sell','0050：賣出，改放現金',`有的話開盤賣掉；沒有就先不要買。等${!T.mkt_up?'大盤漲回 60 日線':'期貨大戶回穩'}再買回`]);
-  if(T.can_enter){const n=Math.min(10,T.candidates.length),slot=Math.max(0,10-HS.filter(h=>!h.stop&&!h.tp&&!h.due).length);
-    st.push(['buy',`買推薦第 1～${Math.min(n,slot)} 名，每檔約 5 萬`,`13:25～13:30 下單（用收盤價成交）。買完按「我買了」，網站會幫你記天數和停損`]);
-    st.push(['wait','每檔掛好停損單','買進價的 9 成（跌 10%）自動賣出'])}
+  if(canBuy){const n=Math.min(10,PL.length),slot=Math.max(0,10-HS.filter(h=>!h.stop&&!h.tp&&!h.due).length);
+    if(n&&slot){st.push(['buy',`買下面第 1～${Math.min(n,slot)} 名，每檔約 5 萬`,`${BT}下單（${PK==='s'?'開盤用市價成交':'用收盤價成交'}）。買完按「我買了」，網站會幫你記哪天賣和停損`]);
+    st.push(['wait','每檔掛好停損單',`買進價的 ${Math.round((1-PM.stop)*10)} 成（跌 ${Math.round(PM.stop*100)}%）自動賣出${PM.tp?`；漲 ${Math.round(PM.tp*100)}% 的價位也掛好賣單`:''}`])}
+    else st.push(['wait','新股票：不買',n?'手上已經 10 檔，滿了':`今天沒有符合${P.name}條件的股票`])}
   else st.push(['wait','新股票：不買','觀察名單照常更新，等燈號變綠再買']);
   const keep=HS.filter(h=>!h.stop&&!h.tp&&!h.due); if(keep.length)st.push(['wait',`其他 ${keep.length} 檔：繼續抱著`,keep.map(h=>`${h.name} 第${h.d}天`).join('、')+'。小跌不要賣']);
   if(!HS.length)st.push(['wait','記錄你手上的股票','到「我的股票」新增，網站才能提醒你什麼時候該賣']);
-  const nSell=HS.filter(h=>h.stop||h.tp||h.due).length, nBuy=T.can_enter?Math.min(10,T.candidates.length,Math.max(0,10-HS.filter(h=>!h.stop&&!h.tp&&!h.due).length)):0;
+  const nSell=HS.filter(h=>h.stop||h.tp||h.due).length, nBuy=canBuy?Math.min(10,PL.length,Math.max(0,10-HS.filter(h=>!h.stop&&!h.tp&&!h.due).length)):0;
   $('#focus').innerHTML=`<button class="${nSell?'bad':''}" onclick="go('mine')"><div class="t">要賣</div><div class="v">${nSell} 檔</div><div class="s">${nSell?'點我看是哪幾檔':'手上沒有要賣的'}</div></button>
-    <button class="${nBuy?'good':''}" onclick="document.getElementById('picks').scrollIntoView({behavior:'smooth'})"><div class="t">新股票</div><div class="v">${nBuy?'買 '+nBuy+' 檔':'不買'}</div><div class="s">${nBuy?'13:25～13:30 買':'今天休息'}</div></button>
+    <button class="${nBuy?'good':''}" onclick="document.getElementById('picks').scrollIntoView({behavior:'smooth'})"><div class="t">新股票</div><div class="v">${nBuy?'買 '+nBuy+' 檔':'不買'}</div><div class="s">${nBuy?BT+' 買':'今天休息'}</div></button>
     <button class="${H50?'good':'bad'}" onclick="document.getElementById('todo').scrollIntoView({behavior:'smooth'})"><div class="t">0050</div><div class="v">${H50?'抱著':'換現金'}</div><div class="s">${H50?'大盤安全':'大盤轉弱'}</div></button>`;
   const W=(T.warn||[]);
   $('#todo').innerHTML=(W.length?`<div class="warn" style="margin:0 0 10px">⚠ ${W.join('<br>⚠ ')}</div>`:'')+`<h2>今天照這個順序做</h2><ol class="steps">${st.map(([k,a,b])=>`<li class="${k}"><div class="act">${a}</div><div class="sub">${b}</div></li>`).join('')}</ol>
@@ -467,21 +477,21 @@ function renderToday(){
   $('#cap').onchange=e=>{const v=+e.target.value.replace(/\D/g,'');if(v>0){store('cap',v);renderToday();taiexChart()}};
 
   $('#asof').textContent=`資料：${T.date} 收盤・更新於 ${tpeTime(T.generated)}（台北時間；每個交易日 18:15 與 06:30 自動更新）`;
-  const L=T.candidates, top=L.slice(0,5);
-  const cards=top.map((c,i)=>pickCard(c,i)).join('')||'<div class="card mut">今天沒有符合條件的股票</div>';
-  $('#picks').innerHTML=T.can_enter?'<h2 style="margin:4px 4px 10px">今天推薦（由上往下買）</h2>'+cards
+  const L=PL, top=L.slice(0,5);
+  const cards=top.map((c,i)=>pickCard(c,i,PK,MP.m||'r',canBuy)).join('')||`<div class="card mut">今天沒有符合${P.name}條件的股票</div>`;
+  $('#picks').innerHTML=canBuy?`<h2 style="margin:4px 4px 10px">今天推薦（${P.name}，由上往下買）</h2>`+cards
     :`<details class="card" style="background:transparent;border-style:dashed"><summary>觀察名單：今天不買，先看看（${L.length} 檔）</summary>${cards}</details>`;
-  $('#more').innerHTML=L.length>5?`<details class="card"><summary>還有 ${L.length-5} 檔也符合（分數較低）</summary>${L.slice(5).map(c=>`<div class="check"><span>${c.name} <span class="mut">${c.id}</span></span><span><span class="stars">${stars(c.score)}</span> ${c.close}</span></div>`).join('')}</details>`:'';
+  $('#morePicks').innerHTML=L.length>5?`<details class="card"><summary>還有 ${L.length-5} 檔也符合（分數較低）</summary>${L.slice(5).map(c=>`<div class="check"><span>${c.name} <span class="mut">${c.id}</span></span><span><span class="stars">${stars(c.score)}</span> ${c.close}</span></div>`).join('')}</details>`:'';
 }
-function pickCard(c,i){
-  const sh=sharesFor(c.close), cost=Math.round(sh*c.close*(1+FEE));
+function pickCard(c,i,k,md,can){
+  k=k||'m';const sh=sharesFor(c.close), cost=Math.round(sh*c.close*(1+FEE)), ex=k==='m'?T.exit_est.slice(5).replace('-','/'):addBD(entryDt(k),PLANS[k].days);
   return `<div class="card"><div class="pick"><div><span class="name">${i+1}. ${c.name}</span><span class="code">${c.id}</span><div class="stars">${stars(c.score)}</div></div>
   <div><div class="price">${c.close}</div><div class="mut" style="text-align:right">收盤價</div></div></div>
   <div class="tags">${reasons(c).map(r=>`<span class="tag">${r}</span>`).join('')}</div>
-  <div class="buyline">5 萬可買 <b>${lots(sh)}</b>（約 ${cost.toLocaleString()} 元），預計 <b>${T.exit_est.slice(5).replace('-','/')}</b> 左右賣出</div>
+  <div class="buyline">5 萬可買 <b>${lots(sh)}</b>（約 ${cost.toLocaleString()} 元），預計 <b>${ex}</b> 左右賣出${c.yoy!=null?`・月營收年增 ${pct(c.yoy)}`:''}</div>
   <button class="btn ghost" onclick="toggleChart(this,'${c.id}')">看走勢圖</button><div></div>
   ${weiPanel(c.id,c.close,sh)}
-  ${T.can_enter?`<button class="btn" onclick="addHold('${c.id}',${c.close},${sh})">我買了</button>`:''}</div>`;
+  ${can?`<button class="btn" onclick="planBuy('${c.id}',${c.close},'${k}','${md}')">我買了</button>`:''}</div>`;
 }
 function addHold(id,px,sh,dt,plan,mode){const H=store('holds')||[];const nm=(S.find(x=>x.id===id)||{}).name||(NAMES||{})[id]||'';H.push({id,px,sh,dt:dt||T.date,name:nm,plan:plan||'m',mode:mode||'r'});store('holds',H);
   const b=event&&event.target;if(b&&b.id!=='aAdd'&&b.tagName==='BUTTON'){b.textContent='已加入「我的股票」';b.disabled=true;b.classList.add('ghost')}setTimeout(()=>{const y=scrollY;renderToday();scrollTo(0,y)},800)}
@@ -496,7 +506,7 @@ async function refreshLive(ids){const n=tpeNow();if(!(n.hm>=9*60&&n.hm<=13*60+35
   try{const r=await fetch(`${WORKER}/quote?ids=${ids.join(',')}`);const j=await r.json();if(!j.error){LIVEQ=j.quotes;LIVEAT=Object.values(j.quotes)[0]?.time||''}}catch(e){}}
 async function renderMine(){
   const H=store('holds')||[];
-  if(!H.length){$('#mineSum').innerHTML='<div>還沒有股票。</div><div class="hint">在「今天」或「短中長」按「我買了」，或用下面手動新增。資料只存在這支手機，不會上傳。</div>';$('#mineList').innerHTML='';return}
+  if(!H.length){$('#mineSum').innerHTML='<div>還沒有股票。</div><div class="hint">在「今天」按「我買了」，或用下面手動新增。資料只存在這支手機，不會上傳。</div>';$('#mineList').innerHTML='';return}
   await ensureNames(); await refreshLive([...new Set(H.map(h=>h.id))]);
   let tot=0,cost=0,todo=0;const cards=[];
   for(const [i,h] of H.entries()){

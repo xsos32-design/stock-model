@@ -127,6 +127,15 @@ details summary{cursor:pointer;color:var(--blue);font-size:15px}
     <div class="mut" style="margin-top:6px">把停損放寬到 3%～10%、改看 10 日線、改用 ATR 波動停損，27 種組合也全部還是虧，最好的「10 日線＋跌 10% 停損」只是從每次賠 0.8% 變成賠 0.6%。問題不在停損，而是這樣選出來的股票抱 1～2 週本來就沒有優勢，每次還要付約 0.6% 的手續費和稅。所以網站預設照回測最好的方法做，你的條件改成「參考燈號」，在推薦股和查股票裡都看得到。</div>
   </div>
 
+  <div class="card"><h2>選股條件測試（12/13）</h2>
+    <div>同一套 5 年資料，週五選、週一開盤買，比 1 週、2 週、1 個月持有（都扣手續費和稅）：</div>
+    <div class="check"><span>所有股票抱 1 週</span><b class="dn">每次平均 −0.15%</b></div>
+    <div class="check"><span>所有股票抱 1 個月（大盤在 60 日線上）</span><b class="up">每次平均 +0.75%</b></div>
+    <div class="check"><span>一年新高＋月營收年增 20%，抱 1 個月</span><b class="up">每次平均 +2.6%</b></div>
+    <div class="check"><span>60 日漲幅前 10%＋月營收年增 20%，抱 1 個月</span><b class="up">每次平均 +2.7%</b></div>
+    <div class="mut" style="margin-top:6px">最重要的是抱多久：幾乎每種條件抱 1 週都在 0% 上下，抱 1 個月才賺。大盤在 60 日線上才買有用。量能突破、外資連買、強勢族群單獨用都不穩定。放進整套資金配置後沒有一組穩定贏過網站現行做法（看起來最好的一組換個門檻就不贏了），所以網站預設不變。完整表格：<a href="https://github.com/xsos32-design/stock-model/blob/main/results/select_test.md">select_test.md</a></div>
+  </div>
+
   <div class="card"><h2>你的規則，回測結果</h2>
     <div class="mut" style="margin-bottom:4px">✅ 已用在網站　👀 有一點好但不夠　❌ 測過沒幫助　⬜ 沒辦法回測</div>
     <div class="rl"><div>週日先看美股定方向<div class="s">前一晚費半跌 3%、台積電 ADR 跌 2% 就不買</div></div><span class="verdict v-ok">✅ 已採用</span></div>
@@ -144,6 +153,8 @@ details summary{cursor:pointer;color:var(--blue);font-size:15px}
     <div class="rl"><div>外資或投信近 5 日買超</div><span class="verdict v-no">❌ 沒差</span></div>
     <div class="rl"><div>KD 超過 85 不追<div class="s">強的股票常常繼續強，不追反而少賺</div></div><span class="verdict v-no">❌ 變差</span></div>
     <div class="rl"><div>KD 死亡交叉＋量縮就考慮賣</div><span class="verdict v-no">❌ 沒優勢</span></div>
+    <div class="rl"><div>強勢族群（族群漲幅前 20%）<div class="s">只有抱 2 週那一種贏，抱 1 週、1 個月都輸</div></div><span class="verdict v-no">❌ 不穩定</span></div>
+    <div class="rl"><div>量能突破（量 2 倍以上、過 20 日高）<div class="s">三種持有期間都沒贏過一般股票</div></div><span class="verdict v-no">❌ 沒優勢</span></div>
     <div class="rl"><div>只挑有題材的族群龍頭<div class="s">「題材」和「龍頭」沒有歷史資料能量化</div></div><span class="verdict v-na">⬜ 無法測</span></div>
     <div class="rl"><div>用法人目標價算合理價<div class="s">沒有歷史目標價資料，下面「基本面分析師」提示詞可以幫你查</div></div><span class="verdict v-na">⬜ 無法測</span></div>
     <details style="margin-top:8px"><summary>怎麼測的？</summary><div class="mut" style="margin-top:6px">資料：2021-12～2026-11 還原股價、本益比、法人買賣超。把 5 年切成前後兩段，條件要在「兩段都讓結果變好」才算數，只在其中一段好代表是運氣。完整報告：<a href="https://github.com/xsos32-design/stock-model/blob/main/results/wei_rules.md">wei_rules.md</a></div></details>

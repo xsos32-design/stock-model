@@ -551,7 +551,7 @@ async function loadWei(el,id,px,sh){
   if(w.pe!=null){const pe=w.pe,pb=w.pb,bv=pb>0?px/pb:null;
     ok(w.ind_pe?pe>0&&pe<w.ind_pe:null,'本益比低於同產業',`這檔 ${pe>0?pe.toFixed(1)+' 倍':'虧損（沒有本益比）'}${w.ind_pe?`・同產業中間值 ${w.ind_pe} 倍`:''}`);
     ok(w.ind_pb?pb>0&&pb<=w.ind_pb*1.5:null,'股價淨值比沒有比同業高太多',`這檔 ${pb} 倍${w.ind_pb?`・同產業中間值 ${w.ind_pb} 倍`:''}`);
-    if(bv)rows.push(`<div class="check"><span>每股淨值・股價比淨值</span><b>${bv.toFixed(2)} 元・${pct(pb-1)}</b></div>`);
+    if(bv)rows.push(`<div class="check"><span>每股淨值・股價比淨值貴多少</span><b>${bv.toFixed(2)} 元・${pct(pb-1)}</b></div>`);
   }else rows.push('<div class="check"><span>本益比、淨值比</span><b style="color:var(--mut)">只有推薦前 10 名有</b></div>');
   if(w.foreign5!=null)ok(w.foreign5>0||w.trust5>0,'外資或投信近 5 日買超',`外資 ${w.foreign5>0?'+':''}${w.foreign5.toLocaleString()} 張・投信 ${w.trust5>0?'+':''}${w.trust5.toLocaleString()} 張`);
   if(w.exdiv&&w.exdiv.length)rows.push(`<div class="check"><span>⚠ 快要${w.exdiv.map(x=>x.kind).join('、')}</span><b>${w.exdiv.map(x=>`${x.date.slice(5).replace('-','/')}${x.amt?` 配 ${x.amt} 元`:''}`).join('、')}</b></div>`);
@@ -565,7 +565,7 @@ async function loadWei(el,id,px,sh){
     el.querySelector('.co').innerHTML=`<table class="calc"><tr class="hd"><td>網站規則</td><td>賣出價</td><td>實拿賺賠</td></tr>
       ${r('跌 10% 停損',b*0.9)}
       <tr class="hd"><td colspan="3">你的短線規則（回測平均是賠的，參考就好）</td></tr>
-      ${r('跌 2% 停損',b*0.98)}${m5?r('跌破 5 日線',m5):''}${r('賺 5%（週五賣）',b*1.05)}${r('賺 15%（週五賣）',b*1.15)}
+      ${r('跌 2% 停損',b*0.98)}${m5&&m5<b?r('跌破 5 日線',m5):m5?`<tr><td colspan="3" class="mut">買進價在 5 日線（${m5.toFixed(2)}）下面，照你的規則先不要買</td></tr>`:''}${r('賺 5%（週五賣）',b*1.05)}${r('賺 15%（週五賣）',b*1.15)}
       <tr class="hd"><td colspan="3">打平要漲到 ${(b*(1+FEE)/(1-FEE-TAX)).toFixed(2)} 元（約 +${(((1+FEE)/(1-FEE-TAX)-1)*100).toFixed(2)}%）</td></tr></table>
       <div class="mut" style="margin-top:4px">投入約 ${Math.round(b*s*(1+FEE)).toLocaleString()} 元（${lots(s)}）。手續費最低 20 元，沒算券商折扣。</div>`};
   el.querySelectorAll('input').forEach(x=>x.oninput=draw);draw();

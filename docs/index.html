@@ -37,7 +37,7 @@ button{font:inherit}
 .btn.sm{width:auto;padding:8px 16px;min-height:42px;font-size:15px;margin:0}
 select.sel{font:inherit;width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg)}
 input{font:inherit;width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg)}
-.row{display:flex;gap:8px}.row>*{flex:1}
+.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
 .pl{font-size:26px;font-weight:700}
 .bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:8px 0 4px}.bar i{display:block;height:100%;background:var(--blue)}
 .tabs{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding:0 env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);z-index:20}
@@ -124,10 +124,11 @@ details.card[open]>summary{margin-bottom:10px}
   <div class="ptitle">我的股票</div>
   <div class="card" id="mineSum"></div>
   <div id="mineList"></div>
-  <div class="card"><h2>手動新增</h2>
-    <div class="row"><input id="aId" placeholder="股票代號"><input id="aPx" placeholder="買進價" inputmode="decimal"></div>
-    <div class="row" style="margin-top:8px"><input id="aSh" placeholder="股數（不填＝約5萬）" inputmode="numeric"><input id="aDt" type="date"></div>
-    <div class="row" style="margin-top:8px"><select id="aPlan" class="sel"><option value="m:r">中期・報酬優先（抱20天）</option><option value="m:w">中期・勝率優先（漲20%先賣）</option><option value="s:r">短期・報酬優先（抱10天）</option><option value="s:w">短期・勝率優先（漲10%先賣）</option><option value="l:r">長期・報酬優先（抱60天）</option><option value="l:w">長期・勝率優先（停損20%）</option></select></div>
+  <div class="card"><h2>手動新增</h2><div class="hint">已經在別的地方買了，填這裡讓網站幫你算哪天賣、停損價。</div>
+    <div class="row" style="margin-top:8px"><label><div class="mut">股票代號</div><input id="aId" placeholder="例如 2330" inputmode="numeric"></label><label><div class="mut">買進價</div><input id="aPx" placeholder="例如 650" inputmode="decimal"></label></div>
+    <div class="row" style="margin-top:8px"><label><div class="mut">股數（不填＝約 5 萬元）</div><input id="aSh" placeholder="例如 1000" inputmode="numeric"></label><label><div class="mut">買進日（不填＝今天）</div><input id="aDt" type="date"></label></div>
+    <div class="mut" style="margin-top:8px">用哪一套做法</div>
+    <div class="row" style="margin-top:4px"><select id="aPlan" class="sel"><option value="m:r">中期・報酬優先（抱20天）</option><option value="m:w">中期・勝率優先（漲20%先賣）</option><option value="s:r">短期・報酬優先（抱10天）</option><option value="s:w">短期・勝率優先（漲10%先賣）</option><option value="l:r">長期・報酬優先（抱60天）</option><option value="l:w">長期・勝率優先（停損20%）</option></select></div>
     <button class="btn" id="aAdd">加入</button></div>
 </section>
 
@@ -495,7 +496,7 @@ async function refreshLive(ids){const n=tpeNow();if(!(n.hm>=9*60&&n.hm<=13*60+35
   try{const r=await fetch(`${WORKER}/quote?ids=${ids.join(',')}`);const j=await r.json();if(!j.error){LIVEQ=j.quotes;LIVEAT=Object.values(j.quotes)[0]?.time||''}}catch(e){}}
 async function renderMine(){
   const H=store('holds')||[];
-  if(!H.length){$('#mineSum').innerHTML='<h2>我的股票</h2><div class="mut">資料只存在這支手機，不會上傳。</div>';$('#mineList').innerHTML='<div class="card mut">還沒有股票。在「今天」按「我買了」或下面手動新增。</div>';return}
+  if(!H.length){$('#mineSum').innerHTML='<div>還沒有股票。</div><div class="hint">在「今天」或「短中長」按「我買了」，或用下面手動新增。資料只存在這支手機，不會上傳。</div>';$('#mineList').innerHTML='';return}
   await ensureNames(); await refreshLive([...new Set(H.map(h=>h.id))]);
   let tot=0,cost=0,todo=0;const cards=[];
   for(const [i,h] of H.entries()){

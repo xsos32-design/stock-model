@@ -124,7 +124,7 @@ details summary{cursor:pointer;color:var(--blue);font-size:15px}
     <div>電腦用 5 年、2,000 多檔股票，把你在對話裡用的做法一條一條測過（都扣了手續費和稅）：</div>
     <div class="check"><span>你的每週短線（週一買、跌 2% 或破 5 日線就賣、週五出場）</span><b class="dn">平均每次賠 0.7%</b></div>
     <div class="check"><span>網站做法（接近一年新高、抱 20 天、跌 10% 才停損）</span><b class="up">平均每次賺 2.1%</b></div>
-    <div class="mut" style="margin-top:6px">原因很簡單：股價每天本來就會上下晃 2～3%，停損設 2% 會常常被「正常晃動」洗出去，每次還要付約 0.6% 的手續費和稅。所以網站預設照回測最好的方法做，你的條件改成「參考燈號」，在推薦股和查股票裡都看得到。</div>
+    <div class="mut" style="margin-top:6px">把停損放寬到 3%～10%、改看 10 日線、改用 ATR 波動停損，27 種組合也全部還是虧，最好的「10 日線＋跌 10% 停損」只是從每次賠 0.8% 變成賠 0.6%。問題不在停損，而是這樣選出來的股票抱 1～2 週本來就沒有優勢，每次還要付約 0.6% 的手續費和稅。所以網站預設照回測最好的方法做，你的條件改成「參考燈號」，在推薦股和查股票裡都看得到。</div>
   </div>
 
   <div class="card"><h2>你的規則，回測結果</h2>
@@ -134,7 +134,8 @@ details summary{cursor:pointer;color:var(--blue);font-size:15px}
     <div class="rl"><div>處置股不碰</div><span class="verdict v-ok">✅ 已採用</span></div>
     <div class="rl"><div>損益要扣富邦手續費和證交稅<div class="s">買 0.1425%、賣 0.1425%＋稅 0.3%，網站所有數字都已扣</div></div><span class="verdict v-ok">✅ 已採用</span></div>
     <div class="rl"><div>站上 5／20／60 日線而且量比平常大<div class="s">每筆平均從 +2.1% 變 +2.3%，但能買的股票少一半，整體年化反而變低</div></div><span class="verdict v-mid">👀 沒過關</span></div>
-    <div class="rl"><div>跌破進場價 2% 就停損<div class="s">太窄，勝率只剩 15～22%</div></div><span class="verdict v-no">❌ 變差</span></div>
+    <div class="rl"><div>跌破進場價 2% 就停損<div class="s">勝率只剩 15～22%，但放寬到 3～10% 或 ATR 停損也一樣虧</div></div><span class="verdict v-no">❌ 變差</span></div>
+    <div class="rl"><div>放寬停損（3%～10%、10 日線、ATR）<div class="s">27 種都虧；最好的 10 日線＋跌 10%，年化 −30%→−21%，回落仍 −70%</div></div><span class="verdict v-no">❌ 救不回來</span></div>
     <div class="rl"><div>跌破 5 日線就賣<div class="s">把之後會大漲的也提早賣掉</div></div><span class="verdict v-no">❌ 變差</span></div>
     <div class="rl"><div>週五賺 5% 以上就賣、不留週末<div class="s">每週五全部賣掉也一樣虧，抱 20 天賺比較多</div></div><span class="verdict v-no">❌ 變差</span></div>
     <div class="rl"><div>週一開盤 15 分鐘後再買<div class="s">開盤常是一天的高點，比收盤前買少賺（年化約 16%→12%）</div></div><span class="verdict v-no">❌ 變差</span></div>

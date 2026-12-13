@@ -34,13 +34,15 @@ px = px[px.stock_id.str.fullmatch(r"[1-9]\d{3}")].sort_values(["stock_id", "date
 
 g = px.groupby("stock_id", sort=False)
 c = px.close
-for n in (5, 20, 60):
+for n in (5, 10, 20, 60):
     px[f"ma{n}"] = g.close.transform(lambda s, n=n: s.rolling(n).mean())
 px["vavg20"] = g.volume.transform(lambda s: s.rolling(20).mean())
 px["val20"] = g.value.transform(lambda s: s.rolling(20).mean())
 px["r20"] = g.close.transform(lambda s: s.pct_change(20))
 px["hi250"] = g.high.transform(lambda s: s.rolling(250).max())
 px["prevc"] = g.close.shift(1)
+tr_ = pd.concat([px.high - px.low, (px.high - px.prevc).abs(), (px.low - px.prevc).abs()], axis=1).max(axis=1)
+px["atr14"] = tr_.groupby(px.stock_id).transform(lambda s: s.rolling(14).mean())
 lo9 = g.low.transform(lambda s: s.rolling(9).min()); hi9 = g.high.transform(lambda s: s.rolling(9).max())
 rsv = ((c - lo9) / (hi9 - lo9).replace(0, np.nan) * 100).fillna(50)
 px["K"] = rsv.groupby(px.stock_id).transform(lambda s: s.ewm(alpha=1 / 3, adjust=False).mean())
@@ -87,7 +89,7 @@ week_last = set(wk.index[wk != wk.shift(-1)])
 P = {k: v.set_index("stock_id") for k, v in px[px.date >= start].groupby("date")}
 
 
-def sim(rank="r20", always_fri=False):
+def sim(rank="r20", always_fri=False, stop=("pct", 0.02), mexit="ma5"):
     dl = list(dates); eq = 1.0; cash = 1.0; posn = {}; nav = []; trades = []
     pending = []
     for i, d in enumerate(dl):
@@ -103,15 +105,16 @@ def sim(rank="r20", always_fri=False):
                 amt = min(slot, cash)
                 if amt <= 0: continue
                 cash -= amt
-                posn[s] = dict(entry=r.open, amt=amt, last=r.open, days=0, d0=d)
+                sp = r.open * (1 - stop[1]) if stop[0] == "pct" else r.open - stop[1] * prev.atr14
+                posn[s] = dict(entry=r.open, amt=amt, last=r.open, days=0, d0=d, stop=sp)
             pending = []
         # exits
         for s in list(posn):
             p = posn[s]
             if s not in day.index: continue
-            r = day.loc[s]; p["days"] += 1; stop = p["entry"] * 0.98; px_out = None
-            if r.low <= stop: px_out = min(r.open, stop)
-            elif r.close < r.ma5: px_out = r.close
+            r = day.loc[s]; p["days"] += 1; sp = p["stop"]; px_out = None
+            if sp == sp and r.low <= sp: px_out = min(r.open, sp)
+            elif mexit and r.close < r[mexit]: px_out = r.close
             elif d in week_last and (always_fri or r.close >= p["entry"] * 1.05): px_out = r.close
             elif p["days"] >= 10: px_out = r.close
             if px_out is not None:
@@ -271,5 +274,38 @@ for scope in ("只看個股部位", "30%個股+49%0050+21%現金"):
     b1, b2 = out[("網站現行規則", scope)]; n1, n2 = out[("加：站上5/20/60日線且量大於均量", scope)]
     lines.append(f"- {scope}：前段比值 {b1:.2f} → {n1:.2f}，後段 {b2:.2f} → {n2:.2f}，"
                  + ("✅ 兩段都進步 5% 以上" if n1 >= b1 * 1.05 and n2 >= b2 * 1.05 else "❌ 沒有兩段都進步 5%"))
+
+# Part D: loosen the stop (Wei weekly system, everything else unchanged)
+lines += ["## D. 放寬停損：Wei 每週短線做法，只換停損和均線出場，其他條件不變", "",
+          "選股、週一開盤進場、獲利 +5% 週五出、最多抱 10 天、手續費和稅都照舊。ATR 停損 = 進場價 − 前一天 14 日平均真實波動 × 倍數。", "",
+          "| 停損 | 均線出場 | 交易數 | 勝率 | 每筆平均 | 前段每筆 | 後段每筆 | 年化 | 最大回落 | 前段年化 | 後段年化 |",
+          "|---|---|---|---|---|---|---|---|---|---|---|"]
+DROWS = []
+for mx, mxn in [("ma5", "跌破5日線"), ("ma10", "跌破10日線"), (None, "不看均線")]:
+    for st, stn in [(("pct", .02), "2%（原本）"), (("pct", .03), "3%"), (("pct", .04), "4%"), (("pct", .05), "5%"),
+                    (("pct", .07), "7%"), (("pct", .10), "10%"), (("atr", 1.5), "1.5 倍 ATR"), (("atr", 2), "2 倍 ATR"), (("atr", 3), "3 倍 ATR")]:
+        nav, tr = sim(rank="r20", stop=st, mexit=mx)
+        a, dd = stats(nav); a1, _ = stats(nav[nav.index < CUT]); a2, _ = stats(nav[nav.index >= CUT])
+        h1, h2 = tr[tr.d < CUT].ret.mean(), tr[tr.d >= CUT].ret.mean()
+        DROWS.append(dict(stop=stn, mx=mxn, n=len(tr), win=(tr.ret > 0).mean(), avg=tr.ret.mean(), h1=h1, h2=h2, a=a, dd=dd, a1=a1, a2=a2))
+        lines.append(f"| {stn} | {mxn} | {len(tr)} | {(tr.ret > 0).mean() * 100:.0f}% | {tr.ret.mean() * 100:+.2f}% | {h1 * 100:+.2f}% | {h2 * 100:+.2f}% | {fmt(a)} | {fmt(dd)} | {fmt(a1)} | {fmt(a2)} |")
+        print(lines[-1], flush=True)
+lines.append("")
+pd.DataFrame(DROWS).to_csv("results/wei_stops.csv", index=False)
+
+D_ = pd.DataFrame(DROWS); b0 = D_.iloc[0]
+both = D_[(D_.h1 > b0.h1) & (D_.h2 > b0.h2)].sort_values("avg", ascending=False)
+lines += ["### D 的判讀", "",
+          f"- 27 種組合沒有一種賺錢：每筆平均最好也只有 {D_.avg.max() * 100:+.2f}%，最大回落最小也有 {fmt(D_.dd.max())}，全部遠超過 −15% 的上限，也全部輸給 0050 買進放著。",
+          f"- 前段、後段每筆平均都比原本（2% 停損＋5 日線）好的組合有 {len(both)} 種，最好的是「{both.iloc[0].stop}＋{both.iloc[0].mx}」：每筆 {b0.avg * 100:+.2f}% → {both.iloc[0].avg * 100:+.2f}%，年化 {fmt(b0.a)} → {fmt(both.iloc[0].a)}，最大回落 {fmt(b0.dd)} → {fmt(both.iloc[0].dd)}。只是少虧，不是變賺。",
+          "- 單看全期最好的「3 倍 ATR＋不看均線」，前段少虧很多、後段反而更差，是看過去資料挑出來的結果，不採用。",
+          "- 停損放寬後勝率從 15% 升到 30～40%，但每筆平均幾乎不變：被洗出去的單變少了，可是沒被洗的單跌更深，兩邊抵銷。",
+          "- 真正的原因是這套選股在 1～2 週內本身就沒有優勢（扣成本前每筆約 0% 到 −0.5%），每筆 0.585% 的手續費和稅就變成穩定虧損。換停損救不回來，要改的是「抱多久」和「怎麼選」，網站做法（抱 20 天、接近一年新高）每筆平均 +2.1%。", ""]
+lines += ["## 結論", "",
+          "- Wei 每週短線做法（週五選、週一進、跌 2% 或破 5 日線就出）在這 5 年平均每筆 −0.7%~−0.8%，整體大幅虧損。D 段證實放寬停損也救不回來，問題不在停損寬窄，而在這套選股抱 1～2 週本身沒有優勢，扣掉每筆 0.585% 的成本就虧。",
+          "- 本益比、淨值比、法人買超這些條件單獨看能讓「前段」變好，但「後段」反而變差，屬於過去有效、之後失靈，不採用。",
+          "- 只有「站上 5/20/60 日線且量大於均量」在兩段都讓每筆平均變好，但放進整套資金配置後，因為能買的股票少了一半，後段年化從 +36% 掉到 +31%、回落變大，沒過採用標準，所以網站預設規則不變。",
+          "- 這些條件改放在網站「本週五檔」卡片上當參考燈號，讓你看得到，但不影響系統的買進名單。",
+          "- 注意：本表的整套配置沒有包含美股與期貨大戶濾網（那些資料只到部分期間），所以數字和網站「11 年回測」不同，只用來比較有無新條件的差別。"]
 open(OUT, "w").write("\n".join(lines) + "\n")
 print("\n".join(lines[-12:]))

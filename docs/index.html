@@ -341,7 +341,7 @@ function planList(k){const p=PLANS[k];return (T.candidates||[]).filter(c=>!p.rev
 function renderPlans(){
   document.querySelectorAll('#planTabs button').forEach(b=>{b.classList.toggle('on',b.dataset.p===PLAN);b.onclick=()=>{PLAN=b.dataset.p;renderPlans()}});
   const p=PLANS[PLAN],mk=PMODE[PLAN],m=p.modes[mk],b=m.bt,L=planList(PLAN),fri=new Date(T.date+'T00:00:00').getDay()===5;
-  const row=(a,v,c)=>`<div class="check"><span>${a}</span><b class="${c||''}">${v}</b></div>`, f=x=>(x>0?'+':'')+x.toFixed(1)+'%';
+  const row=(a,v,c)=>`<div class="check"><span style="flex:0 0 auto;margin-right:12px">${a}</span><b class="${c||''}" style="text-align:right">${v}</b></div>`, f=x=>(x>0?'+':'')+x.toFixed(1)+'%';
   let head;
   if(!T.can_enter)head='<div class="warn" style="margin:0 0 8px">今天燈號是紅的：不買新股票，清單先看看就好。</div>';
   else if(PLAN==='s'&&!fri)head=`<div class="when" style="margin:0 0 8px">今天不是週五。短期只在<b>週五收盤後</b>選股，下週一開盤買。下面是今天符合的股票，先看看。</div>`;
@@ -353,7 +353,7 @@ function renderPlans(){
     return `<div class="check"><span><b>${h.name}</b> <span class="mut">${h.R.tag}</span><br><span class="mut" style="font-size:13px">停損 ${sp}${tp?'・先賣 '+tp:''}・${addBD(h.dt,h.R.days)} 賣</span></span><span>${st}</span></div>`}).join('');
   $('#planBody').innerHTML=`<div class="card"><h2>${p.name}：一句話</h2><div style="font-size:17px">${p.kid}</div>
     <div class="rng" style="margin-top:10px">${['r','w'].map(k=>`<button data-m="${k}" class="${k===mk?'on':''}">${p.modes[k].label}</button>`).join('')}</div>
-    ${row('選什麼股票',`<span style="font-weight:400;font-size:14px;text-align:right;display:block;max-width:62%;margin-left:auto">${p.pick}</span>`)}
+    ${row('選什麼股票',`<span style="font-weight:400;font-size:14px">${p.pick}</span>`)}
     ${row('什麼時候買',p.buy)}${row('什麼時候賣',p.sell)}${row('停損／先賣',m.how)}
     ${row('大盤條件','加權指數在 60 日線上才買新股票')}</div>
   <div class="card"><h2>回測成績（${p.name}・${m.label}）</h2>

@@ -229,6 +229,73 @@ def clean(o):
 out = clean(out)
 S = pd.DataFrame(out)
 cand = S[S.signal].sort_values(["score", "r120"], ascending=[False, False])
+
+# ---------------- Wei's checklist for the top candidates (shown on the site as reference lights only;
+# backtest results/wei_rules.md: these filters did not improve the model, so they never change the picks) ----------------
+def fm(dataset, sid_, days):
+    q = urllib.parse.urlencode({"dataset": dataset, "data_id": sid_, "start_date": (dt.date.today() - dt.timedelta(days=days)).isoformat()})
+    j = get("https://api.finmindtrade.com/api/v4/data?" + q, {**UA, "Authorization": f"Bearer {TOKEN}"}, tries=1) or {}
+    return pd.DataFrame(j.get("data") or [])
+
+def pe_table():
+    """Whole-market PE/PB (TWSE + TPEx OpenAPI) for industry medians. Field names matched loosely."""
+    rows_ = []
+    for url in ("https://openapi.twse.com.tw/v1/exchangeReport/BWIBBU_ALL",
+                "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_peratio_analysis"):
+        for x in get(url, tries=2) or []:
+            k = {kk.lower(): vv for kk, vv in x.items()}
+            code = k.get("code") or k.get("securitiescompanycode") or k.get("companycode")
+            pe = next((f(v) for kk, v in k.items() if "pe" in kk and "ratio" in kk or kk == "priceearningratio"), np.nan)
+            pb = next((f(v) for kk, v in k.items() if "pb" in kk or "pricebook" in kk), np.nan)
+            if code: rows_.append((str(code).strip(), pe, pb))
+    t = pd.DataFrame(rows_, columns=["id", "pe", "pb"]).drop_duplicates("id").set_index("id")
+    t["ind"] = t.index.map(ind_of)
+    return t
+
+wei = {}
+try:
+    PT = pe_table(); print("pe table", len(PT))
+    ind_pe = PT[PT.pe > 0].groupby("ind").pe.median(); ind_pb = PT[PT.pb > 0].groupby("ind").pb.median()
+except Exception as e:
+    print("pe table failed", e); PT = pd.DataFrame(); ind_pe = ind_pb = pd.Series(dtype=float)
+for sid_ in list(cand.id.head(10)):
+    w = {}
+    try:
+        d = fm("TaiwanStockPER", sid_, 20)
+        if len(d):
+            r = d.sort_values("date").iloc[-1]
+            w.update(pe=f(r.PER), pb=f(r.PBR), dy=f(r.dividend_yield), pe_date=str(r.date))
+        elif sid_ in PT.index:
+            w.update(pe=f(PT.loc[sid_, "pe"]), pb=f(PT.loc[sid_, "pb"]))
+        ind = ind_of.get(sid_)
+        if ind in ind_pe.index: w["ind_pe"] = round(float(ind_pe[ind]), 2)
+        if ind in ind_pb.index: w["ind_pb"] = round(float(ind_pb[ind]), 2)
+        time.sleep(1)
+        d = fm("TaiwanStockInstitutionalInvestorsBuySell", sid_, 20)
+        if len(d):
+            d["net"] = d.buy.astype(float) - d.sell.astype(float)
+            last5 = sorted(d.date.unique())[-5:]
+            d = d[d.date.isin(last5)]
+            w["foreign5"] = int(round(d[d.name == "Foreign_Investor"].net.sum() / 1000))
+            w["trust5"] = int(round(d[d.name == "Investment_Trust"].net.sum() / 1000))
+            w["inst_to"] = str(last5[-1])
+        time.sleep(1)
+        d = fm("TaiwanStockDividend", sid_, 400)
+        if len(d):
+            today_ = dt.date.today().isoformat()
+            for col, cash_cols in (("CashExDividendTradingDate", ("CashEarningsDistribution", "CashStatutorySurplus")),
+                                   ("StockExDividendTradingDate", ("StockEarningsDistribution", "StockStatutorySurplus"))):
+                if col not in d: continue
+                fut = d[d[col].astype(str) >= today_]
+                if len(fut):
+                    r = fut.sort_values(col).iloc[0]
+                    amt = sum(float(np.nan_to_num(f(r.get(c_, 0)))) for c_ in cash_cols)
+                    w.setdefault("exdiv", []).append(dict(kind="除息" if col.startswith("Cash") else "除權", date=str(r[col]), amt=round(float(amt), 4)))
+        time.sleep(1)
+    except Exception as e:
+        print("wei checklist failed", sid_, e)
+    if w: wei[sid_] = clean(w)
+print("wei checklist", len(wei))
 i = np.searchsorted(tdates, T)
 exit_est = (pd.Timestamp(T) + pd.offsets.BDay(20)).strftime("%Y-%m-%d")
 
@@ -251,7 +318,7 @@ today = dict(date=T.strftime("%Y-%m-%d"), next_td=nd.isoformat(), warn=warn, gen
              taiex=dict(close=round(float(tx.iloc[-1]), 2), ma60=round(float(ma60.iloc[-1]), 2), chg=round(float(tx.iloc[-1] / tx.iloc[-2] - 1), 4),
                         series=[[d.strftime("%Y-%m-%d"), round(float(c), 2), None if m != m else round(float(m), 2)] for d, c, m in zip(tx.index[-120:], tx.values[-120:], ma60.values[-120:])]),
              mkt_up=mkt_up, us=us, big=big, gate=gate_reasons, can_enter=mkt_up and not gate_reasons, etf_hold=mkt_up and not etf_gate,
-             exit_est=exit_est, n_cand=len(cand), candidates=clean(cand.to_dict("records")),
+             exit_est=exit_est, n_cand=len(cand), candidates=clean(cand.to_dict("records")), wei=wei,
              disposed=[{"id": k, "name": name_of.get(k, ""), "info": v} for k, v in disposed.items() if re.fullmatch(r"[1-9]\d{3}", str(k))])
 json.dump(today, open(f"{DOCS}/today.json", "w"), ensure_ascii=False, default=str)
 json.dump({k: v for k, v in name_of.items() if isinstance(k, str) and re.fullmatch(SID, k) and v}, open(f"{DOCS}/names.json", "w"), ensure_ascii=False, separators=(",", ":"))

@@ -2,14 +2,17 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>今天怎麼做</title>
 <style>
 :root{--bg:#f4f5f7;--card:#fff;--line:#e6e8ec;--fg:#16181d;--mut:#6b7280;--red:#d63c3c;--green:#1e9e5a;--blue:#2f6fed;--soft:#f0f4ff}
 @media (prefers-color-scheme:dark){:root{--bg:#0f1115;--card:#181b22;--line:#2a2f3a;--fg:#eceef3;--mut:#9aa1ad;--soft:#1d2433}}
 *{box-sizing:border-box}
 body{margin:0;font-family:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;background:var(--bg);color:var(--fg);font-size:17px;line-height:1.55}
-main{max-width:640px;margin:0 auto;padding:12px 12px 90px}
+main{max-width:640px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) calc(90px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
+body:before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:20}
 .card{background:var(--card);border-radius:16px;padding:16px;margin-bottom:12px;border:1px solid var(--line)}
 h2{font-size:18px;margin:0 0 10px}
 .mut{color:var(--mut);font-size:14px}
@@ -35,8 +38,8 @@ input{font:inherit;width:100%;padding:12px;border:1px solid var(--line);border-r
 .row{display:flex;gap:8px}.row>*{flex:1}
 .pl{font-size:26px;font-weight:700}
 .bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:8px 0 4px}.bar i{display:block;height:100%;background:var(--blue)}
-.tabs{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
-.tabs button{flex:1;border:0;background:none;padding:10px 0 12px;color:var(--mut);font-size:13px}
+.tabs{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding:0 env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);z-index:20}
+.tabs button{flex:1;border:0;background:none;padding:10px 0 12px;color:var(--mut);font-size:12px;min-width:0}
 .tabs button b{display:block;font-size:20px;line-height:1.2}
 .tabs button.on{color:var(--blue);font-weight:600}
 .sec{display:none}.sec.on{display:block}
@@ -61,6 +64,14 @@ details summary{cursor:pointer;color:var(--blue);font-size:15px}
 .meter{position:relative;height:10px;border-radius:5px;background:linear-gradient(90deg,var(--red) 0 20%,var(--line) 20% 100%);margin:6px 0 2px}
 .meter b{position:absolute;top:-4px;width:4px;height:18px;background:var(--fg);border-radius:2px}
 .when{background:var(--soft);border-radius:10px;padding:10px;font-size:15px;margin-top:8px}
+.wp{margin-top:10px}.wp>summary{font-size:15px}
+.calc{width:100%;border-collapse:collapse;font-size:15px;margin-top:6px}.calc td{padding:6px 2px;border-bottom:1px solid var(--line)}.calc td:nth-child(n+2){text-align:right;white-space:nowrap}
+.calc tr.hd td{color:var(--mut);font-size:13px;padding-top:10px}
+.pr{white-space:pre-wrap;background:var(--soft);border-radius:10px;padding:10px;font-size:14px;margin-top:8px;max-height:260px;overflow:auto}
+.verdict{flex:0 0 auto;font-size:13px;padding:2px 8px;border-radius:20px;margin-left:8px;align-self:flex-start;white-space:nowrap}
+.v-ok{background:#e3f6ec;color:#11713f}.v-no{background:#fde8e8;color:#a32020}.v-mid{background:#fff3d6;color:#7a4b00}.v-na{background:var(--soft);color:var(--mut)}
+@media (prefers-color-scheme:dark){.v-ok{background:#123524;color:#7ee2a8}.v-no{background:#3a1616;color:#ff9b9b}.v-mid{background:#3a2a0a;color:#ffd58a}}
+.rl{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line)}.rl:last-child{border:0}.rl .s{color:var(--mut);font-size:14px}
 </style>
 </head>
 <body>
@@ -108,6 +119,71 @@ details summary{cursor:pointer;color:var(--blue);font-size:15px}
     <div id="recList"></div></details>
 </section>
 
+<section id="mind" class="sec">
+  <div class="card"><h2>一句話先講結論</h2>
+    <div>電腦用 5 年、2,000 多檔股票，把你在對話裡用的做法一條一條測過（都扣了手續費和稅）：</div>
+    <div class="check"><span>你的每週短線（週一買、跌 2% 或破 5 日線就賣、週五出場）</span><b class="dn">平均每次賠 0.7%</b></div>
+    <div class="check"><span>網站做法（接近一年新高、抱 20 天、跌 10% 才停損）</span><b class="up">平均每次賺 2.1%</b></div>
+    <div class="mut" style="margin-top:6px">原因很簡單：股價每天本來就會上下晃 2～3%，停損設 2% 會常常被「正常晃動」洗出去，每次還要付約 0.6% 的手續費和稅。所以網站預設照回測最好的方法做，你的條件改成「參考燈號」，在推薦股和查股票裡都看得到。</div>
+  </div>
+
+  <div class="card"><h2>你的規則，回測結果</h2>
+    <div class="mut" style="margin-bottom:4px">✅ 已用在網站　👀 有一點好但不夠　❌ 測過沒幫助　⬜ 沒辦法回測</div>
+    <div class="rl"><div>週日先看美股定方向<div class="s">前一晚費半跌 3%、台積電 ADR 跌 2% 就不買</div></div><span class="verdict v-ok">✅ 已採用</span></div>
+    <div class="rl"><div>量太小、難賣掉的不碰<div class="s">20 日平均成交金額要 2 千萬以上</div></div><span class="verdict v-ok">✅ 已採用</span></div>
+    <div class="rl"><div>處置股不碰</div><span class="verdict v-ok">✅ 已採用</span></div>
+    <div class="rl"><div>損益要扣富邦手續費和證交稅<div class="s">買 0.1425%、賣 0.1425%＋稅 0.3%，網站所有數字都已扣</div></div><span class="verdict v-ok">✅ 已採用</span></div>
+    <div class="rl"><div>站上 5／20／60 日線而且量比平常大<div class="s">每筆平均從 +2.1% 變 +2.3%，但能買的股票少一半，整體年化反而變低</div></div><span class="verdict v-mid">👀 沒過關</span></div>
+    <div class="rl"><div>跌破進場價 2% 就停損<div class="s">太窄，勝率只剩 15～22%</div></div><span class="verdict v-no">❌ 變差</span></div>
+    <div class="rl"><div>跌破 5 日線就賣<div class="s">把之後會大漲的也提早賣掉</div></div><span class="verdict v-no">❌ 變差</span></div>
+    <div class="rl"><div>週五賺 5% 以上就賣、不留週末<div class="s">每週五全部賣掉也一樣虧，抱 20 天賺比較多</div></div><span class="verdict v-no">❌ 變差</span></div>
+    <div class="rl"><div>週一開盤 15 分鐘後再買<div class="s">開盤常是一天的高點，比收盤前買少賺（年化約 16%→12%）</div></div><span class="verdict v-no">❌ 變差</span></div>
+    <div class="rl"><div>本益比低於同產業<div class="s">2021～2024 有用，2024 年底以後反而變差</div></div><span class="verdict v-no">❌ 不穩定</span></div>
+    <div class="rl"><div>股價淨值比不要比同業高太多</div><span class="verdict v-no">❌ 不穩定</span></div>
+    <div class="rl"><div>外資或投信近 5 日買超</div><span class="verdict v-no">❌ 沒差</span></div>
+    <div class="rl"><div>KD 超過 85 不追<div class="s">強的股票常常繼續強，不追反而少賺</div></div><span class="verdict v-no">❌ 變差</span></div>
+    <div class="rl"><div>KD 死亡交叉＋量縮就考慮賣</div><span class="verdict v-no">❌ 沒優勢</span></div>
+    <div class="rl"><div>只挑有題材的族群龍頭<div class="s">「題材」和「龍頭」沒有歷史資料能量化</div></div><span class="verdict v-na">⬜ 無法測</span></div>
+    <div class="rl"><div>用法人目標價算合理價<div class="s">沒有歷史目標價資料，下面「基本面分析師」提示詞可以幫你查</div></div><span class="verdict v-na">⬜ 無法測</span></div>
+    <details style="margin-top:8px"><summary>怎麼測的？</summary><div class="mut" style="margin-top:6px">資料：2021-12～2026-11 還原股價、本益比、法人買賣超。把 5 年切成前後兩段，條件要在「兩段都讓結果變好」才算數，只在其中一段好代表是運氣。完整報告：<a href="https://github.com/xsos32-design/stock-model/blob/main/results/wei_rules.md">wei_rules.md</a></div></details>
+  </div>
+
+  <div class="card"><h2>投資心法（你整理過的 6 條）</h2>
+    <ol class="rules">
+      <li><b>只買龍頭，不碰次等股</b>：同一個族群漲，先看最大、最多人買的那檔。</li>
+      <li><b>量價一起漲才算數</b>：股價站上均線、成交量也比平常大，才是有人在買。</li>
+      <li><b>突破前高的長紅 K 之後，3 天內找位置</b>：不要在大漲當天追。</li>
+      <li><b>中期往上、短期拉回時找買點</b>：拉回後重新站上 5 日線再考慮。</li>
+      <li><b>賺 20% 先跑，一口氣漲 50% 的不追</b>。</li>
+      <li><b>期望值＝勝率×平均賺 − 敗率×平均賠</b>：要大於手續費和稅（約 0.6%）才值得做。網站方法回測：勝率約 49%，扣完費用每筆平均 +2.1%。</li>
+    </ol>
+    <div class="mut">第 2、4 條測過有一點道理但沒過關；第 5 條的「不追 50%」和網站一致（網站只買接近新高、但不買當天漲停的）。</div>
+  </div>
+
+  <div class="card"><h2>過去的教訓（真實交易）</h2>
+    <div class="ev"><span class="dot bad"></span><div><div class="h">華邦電 2026/5：+22% 沒賣，隔天剩 +12%</div><div class="so">93 元買，週四到 113.5。週五衝到約 119 後一路跌到 104。到目標就賣，法說會後常常「好消息出盡」。</div></div></div>
+    <div class="ev"><span class="dot bad"></span><div><div class="h">鴻海 2026/6/22：買在壓力下面，隔天停損</div><div class="so">270.5 元買 130 股，當時股價還在 20 日線（274.73）下面、成交量縮小，也沒查到 7/2 要除息。隔天跌破 5 日線，約賠 1 千元。</div></div></div>
+    <div class="ev"><span class="dot na"></span><div><div class="h">鴻海 2026/5/12：財報很好，股價卻不動</div><div class="so">248.5 元買，法說會寫下史上最強第一季，股價還在 250 附近。好消息不等於會漲；還要先賺回約 0.6% 的手續費和稅才開始賺。</div></div></div>
+    <div class="ev"><span class="dot ok"></span><div><div class="h">台積電 2026/6：K 值 86.78 沒追</div><div class="so">守住了自己的規則。不過回測顯示 K 值高不追並沒有幫助，強的股票常常繼續強。</div></div></div>
+    <div class="ev"><span class="dot bad"></span><div><div class="h">華通停損、聯電沒買到</div><div class="so">只盯 AI 題材容易錯過別的機會。你後來說過：不限 AI，要的是穩定獲利。</div></div></div>
+    <div class="ev"><span class="dot na"></span><div><div class="h">手續費是照金額算的</div><div class="so">買 3.5 萬元的股票，不管是高價股還是低價股，手續費都一樣約 50 元（當時 Claude 算錯過）。</div></div></div>
+  </div>
+
+  <div class="card"><h2>每週怎麼配合網站</h2>
+    <ol class="steps">
+      <li class="wait"><div class="act">週日晚上</div><div class="sub">看美股收盤和台指期夜盤，心裡有個方向。網站週一 06:40 會依美股再更新一次。</div></li>
+      <li class="buy"><div class="act">平日 13:25～13:30</div><div class="sub">綠燈才買推薦前幾名，每檔約 5 萬。點推薦股的「你的檢查表＋出場試算」可以看你的條件和賣出後實拿多少。</div></li>
+      <li class="sell"><div class="act">每天收盤後</div><div class="sub">打開「我的股票」：跌 10% 或抱滿 20 天的會變紅色，照著賣就好。</div></li>
+    </ol>
+  </div>
+
+  <div class="card"><h2>分析用提示詞（按一下就複製）</h2>
+    <div class="mut">貼到 Claude 新對話就能用。都已經寫好你的規則和富邦的費用。</div>
+    <div id="prompts"></div>
+  </div>
+  <div class="warn">歷史回測不代表未來一定賺錢。本站不是投資建議，請自行判斷。</div>
+</section>
+
 <section id="help" class="sec">
   <div class="card"><h2>怎麼用（5 條規則）</h2>
     <ol class="rules">
@@ -142,6 +218,8 @@ details summary{cursor:pointer;color:var(--blue);font-size:15px}
     <div class="check"><span>❌ 低位放量買、高位放量賣、板塊領頭羊補漲</span><b>說反或沒差</b></div>
     <div class="check"><span>❌ 本益比、殖利率選股</span><b>兩段方向不一致</b></div>
     <div class="check"><span>❌ 排除虧損股、業績暴雷股、只買收盤接近最高</span><b>年化少 2～3%</b></div>
+    <div class="check"><span>❌ 每週短線：週一買、跌 2% 或破 5 日線賣、週五出場</span><b>5 年平均每次賠 0.7%</b></div>
+    <div class="check"><span>❌ 本益比、淨值比低於同業、法人 5 日買超、K 值 85 不追</span><b>不穩定或變差（看「心法」頁）</b></div>
   </details>
   <div class="card"><h2>11 年回測（2015~2026，含 2018、2020、2022 大跌，已扣手續費與稅）</h2>
     <div class="check"><span>本站配置（個股＋0050＋現金）</span><b>年化 +15.3%，最大虧損 −12.7%</b></div>
@@ -166,6 +244,7 @@ details summary{cursor:pointer;color:var(--blue);font-size:15px}
   <button data-s="mine"><b>▤</b>我的股票</button>
   <button data-s="look"><b>⌕</b>查股票</button>
   <button data-s="record"><b>✓</b>成績</button>
+  <button data-s="mind"><b>✎</b>心法</button>
   <button data-s="help"><b>?</b>說明</button>
 </nav>
 
@@ -266,6 +345,7 @@ function pickCard(c,i){
   <div class="tags">${reasons(c).map(r=>`<span class="tag">${r}</span>`).join('')}</div>
   <div class="buyline">5 萬可買 <b>${lots(sh)}</b>（約 ${cost.toLocaleString()} 元），預計 <b>${T.exit_est.slice(5).replace('-','/')}</b> 左右賣出</div>
   <button class="btn ghost" onclick="toggleChart(this,'${c.id}')">看走勢圖</button><div></div>
+  ${weiPanel(c.id,c.close,sh)}
   ${T.can_enter?`<button class="btn" onclick="addHold('${c.id}',${c.close},${sh})">我買了</button>`:''}</div>`;
 }
 function addHold(id,px,sh,dt){const H=store('holds')||[];const nm=(S.find(x=>x.id===id)||{}).name||(NAMES||{})[id]||'';H.push({id,px,sh,dt:dt||T.date,name:nm});store('holds',H);
@@ -302,7 +382,7 @@ async function renderMine(){
       <div class="check"><span>停損價（跌 10%）</span><b>${stopPx}${now?` <span class="mut" style="font-size:13px">還差 ${pct(stopPx/now-1)}</span>`:''}</b></div>
       <div class="check"><span>預計賣出</span><b>${addBD(h.dt,20)}${left>0?`（剩 ${left} 個交易日）`:'（已到期）'}</b></div>
       <div class="bar"><i style="width:${d/20*100}%"></i></div>
-      <div class="row" style="margin-top:6px"><button class="btn ghost" style="margin:0" onclick="toggleChart(this,'${h.id}')">看走勢圖</button><div style="flex:0 0 0"></div><button class="btn sm ghost" style="flex:0 0 auto" onclick="delHold(${i})">刪除</button></div><div></div></div>`)}
+      <div class="row" style="margin-top:6px"><button class="btn ghost" style="margin:0" onclick="toggleChart(this,'${h.id}')">看走勢圖</button><div style="flex:0 0 0"></div><button class="btn sm ghost" style="flex:0 0 auto" onclick="delHold(${i})">刪除</button></div><div></div>${weiPanel(h.id,h.px,h.sh)}</div>`)}
   $('#mineList').innerHTML=cards.join('');
   $('#mineSum').innerHTML=`<div class="mut">目前總損益（已扣手續費、稅）${LIVEAT?'・即時':''}</div><div class="pl ${cls(tot)}">${money(tot)}</div>
     <div class="mut">共 ${H.length} 檔・投入約 ${Math.round(cost).toLocaleString()} 元・報酬 ${pct(tot/cost)}</div>
@@ -325,9 +405,10 @@ function lookup(){
   const ok=rows.every(r=>r[1]);
   $('#qr').innerHTML=`<div class="light ${ok?'go':'stop'}"><div class="big">${ok?'可以買':'現在不建議買'}</div><div class="why">${c.name} ${c.id}・收盤 ${c.close}・<span class="stars" style="color:#fff">${stars(c.score)}</span></div></div>
   <div class="card">${rows.map(r=>`<div class="check"><span>${r[0]}</span><b style="color:${r[1]?'var(--blue)':'var(--mut)'}">${r[1]?'✓ 符合':'✗ 不符合'}</b></div>`).join('')}</div>
-  <div class="card"><h2>走勢圖</h2><div id="lchart"></div></div>
+  <div class="card"><h2>走勢圖</h2><div id="lchart"></div>${weiPanel(c.id,c.close,0,true)}</div>
   <div class="card"><div class="check"><span>近 3 月營收年增</span><b class="${cls(c.yoy3)}">${pct(c.yoy3)}</b></div><div class="check"><span>半年漲幅</span><b class="${cls(c.r120)}">${pct(c.r120)}</b></div><div class="check"><span>離一年最高點</span><b>${pct(c.pct_hi-1)}</b></div></div>`;
   stockChart($('#lchart'),c.id);
+  const wd=$('#qr details.wp');if(wd&&!wd.dataset.ok){wd.dataset.ok=1;loadWei(wd.lastElementChild,c.id,c.close,0)}
 }
 $('#qb').onclick=lookup;$('#q').onkeydown=e=>{if(e.key==='Enter')lookup()};
 function drawTop(){
@@ -452,6 +533,89 @@ async function runLive(){
       :'<div class="mut" style="margin-top:8px">目前沒有符合條件的股票。</div>');
   b.disabled=false;b.textContent='重新抓取';
 }
+// ---------- Wei's checklist + exit calculator (reference only; backtest: results/wei_rules.md) ----------
+function netPL(buy,sell,sh){const b=buy*sh,bf=Math.max(20,Math.floor(b*FEE)),s=sell*sh,sf=Math.max(20,Math.floor(s*FEE)),tx=Math.floor(s*TAX);return s-sf-tx-b-bf}
+function weiPanel(id,px,sh,open){return `<details class="wp"${open?' open':''} ontoggle="if(this.open&&!this.dataset.ok){this.dataset.ok=1;loadWei(this.lastElementChild,'${id}',${px},${sh||0})}"><summary>你的檢查表＋出場試算</summary><div><div class="mut">載入中…</div></div></details>`}
+async function loadWei(el,id,px,sh){
+  let P=null;try{P=await getPx(id)}catch(e){}
+  const w=((T&&T.wei)||{})[id]||{}, rows=[];
+  const ok=(b,t,s)=>rows.push(`<div class="check"><span>${t}${s?`<div class="mut">${s}</div>`:''}</span><b style="color:${b==null?'var(--mut)':b?'var(--blue)':'var(--mut)'}">${b==null?'—':b?'✓ 符合':'✗ 不符合'}</b></div>`);
+  let m5=null;
+  if(P&&P.c.length>=61){const c=P.c,n=c.length,last=c[n-1],a=k=>c.slice(n-k).reduce((x,y)=>x+y,0)/k;
+    m5=a(5);const m20=a(20),m60=a(60),v=P.v,va=v.slice(n-21,n-1).reduce((x,y)=>x+y,0)/20,[K]=kd(P.h,P.l,c),k=K[n-1],r20=last/c[n-21]-1;
+    ok(last>m5&&last>m20&&last>m60,'站上 5／20／60 日線',`5日 ${m5.toFixed(2)}・20日 ${m20.toFixed(2)}・60日 ${m60.toFixed(2)}`);
+    ok(v[n-1]>va,'成交量比 20 日平均大',`今天 ${v[n-1].toLocaleString()} 張・平均 ${Math.round(va).toLocaleString()} 張`);
+    ok(k<85,'KD 的 K 值低於 85（不追太高）',`K = ${k.toFixed(1)}`);
+    ok(r20<=0.5,'近 20 天漲幅沒超過 50%',pct(r20));
+  }else rows.push('<div class="mut">走勢資料不夠，技術面先不顯示</div>');
+  if(w.pe!=null){const pe=w.pe,pb=w.pb,bv=pb>0?px/pb:null;
+    ok(w.ind_pe?pe>0&&pe<w.ind_pe:null,'本益比低於同產業',`這檔 ${pe>0?pe.toFixed(1)+' 倍':'虧損（沒有本益比）'}${w.ind_pe?`・同產業中間值 ${w.ind_pe} 倍`:''}`);
+    ok(w.ind_pb?pb>0&&pb<=w.ind_pb*1.5:null,'股價淨值比沒有比同業高太多',`這檔 ${pb} 倍${w.ind_pb?`・同產業中間值 ${w.ind_pb} 倍`:''}`);
+    if(bv)rows.push(`<div class="check"><span>每股淨值・股價比淨值</span><b>${bv.toFixed(2)} 元・${pct(pb-1)}</b></div>`);
+  }else rows.push('<div class="check"><span>本益比、淨值比</span><b style="color:var(--mut)">只有推薦前 10 名有</b></div>');
+  if(w.foreign5!=null)ok(w.foreign5>0||w.trust5>0,'外資或投信近 5 日買超',`外資 ${w.foreign5>0?'+':''}${w.foreign5.toLocaleString()} 張・投信 ${w.trust5>0?'+':''}${w.trust5.toLocaleString()} 張`);
+  if(w.exdiv&&w.exdiv.length)rows.push(`<div class="check"><span>⚠ 快要${w.exdiv.map(x=>x.kind).join('、')}</span><b>${w.exdiv.map(x=>`${x.date.slice(5).replace('-','/')}${x.amt?` 配 ${x.amt} 元`:''}`).join('、')}</b></div>`);
+  else if(w.pe!=null)rows.push('<div class="check"><span>近期除權息</span><b style="color:var(--mut)">沒有查到</b></div>');
+  el.innerHTML=`<div class="mut" style="margin:6px 0 2px">這些是你在對話裡用的條件。回測 5 年加進去都沒有讓整體變好，所以只給你參考，不會改變推薦名單。</div>${rows.join('')}
+   <h2 style="margin:14px 0 4px;font-size:16px">出場試算（已扣手續費和稅）</h2>
+   <div class="row"><label><div class="mut">買進價</div><input class="cb" inputmode="decimal" value="${px}"></label><label><div class="mut">股數</div><input class="cs" inputmode="numeric" value="${sh||sharesFor(px)}"></label></div>
+   <div class="co"></div>`;
+  const draw=()=>{const b=+el.querySelector('.cb').value,s=Math.floor(+el.querySelector('.cs').value);if(!(b>0&&s>0))return;
+    const r=(t,p)=>{const n=netPL(b,p,s);return `<tr><td>${t}</td><td>${(+p).toFixed(2)}</td><td class="${cls(n)}">${money(n)}</td></tr>`};
+    el.querySelector('.co').innerHTML=`<table class="calc"><tr class="hd"><td>網站規則</td><td>賣出價</td><td>實拿賺賠</td></tr>
+      ${r('跌 10% 停損',b*0.9)}
+      <tr class="hd"><td colspan="3">你的短線規則（回測平均是賠的，參考就好）</td></tr>
+      ${r('跌 2% 停損',b*0.98)}${m5?r('跌破 5 日線',m5):''}${r('賺 5%（週五賣）',b*1.05)}${r('賺 15%（週五賣）',b*1.15)}
+      <tr class="hd"><td colspan="3">打平要漲到 ${(b*(1+FEE)/(1-FEE-TAX)).toFixed(2)} 元（約 +${(((1+FEE)/(1-FEE-TAX)-1)*100).toFixed(2)}%）</td></tr></table>
+      <div class="mut" style="margin-top:4px">投入約 ${Math.round(b*s*(1+FEE)).toLocaleString()} 元（${lots(s)}）。手續費最低 20 元，沒算券商折扣。</div>`};
+  el.querySelectorAll('input').forEach(x=>x.oninput=draw);draw();
+}
+const PROMPTS=[
+['週日：定方向＋五檔名單',`你是我的台股操盤經理人，目標是讓我在控制風險下賺最多。
+請先查：上週五美股 S&P500、Nasdaq、費城半導體收盤方向，台指期夜盤，以及這週台股重要新聞與法說會、除權息行事曆。
+接著給我本週五檔候選，依強度排名，每檔附上：
+1. 本週的催化劑（為什麼是這週）
+2. 收盤價、5／20／60 日線位置、成交量和 20 日均量比較、KD 數值
+3. 本益比和同產業比較、股價淨值比、每股淨值與溢價%
+4. 外資與投信近 5 日買賣超
+5. 近期有沒有除權息
+排除：處置股、近期漲幅超過 50%、成交量太小。
+最後用一句話說這週偏多、偏空還是中性。資料不確定要直接說，不要猜。`],
+['週一：進場確認',`現在是週一開盤後。我給你分時圖和日 K 線截圖，請判斷這檔現在能不能進場：
+- 股價有沒有站穩 5 日均線
+- 成交量和均量比較
+- 上方最近的壓力（例如 20 日線）在哪
+如果可以進，告訴我進場價、停損價（跌破 5 日線或進場價下方約 2%），並用富邦手續費（買賣各 0.1425%，賣出另加證交稅 0.3%）算出停損時實際會賠多少錢。只給一個明確答案，不要模稜兩可。`],
+['盤中：出場判斷',`我持有一檔股票，進場價和股數如下。我會給你：分時圖、日 K 線圖、以及我看到的情況。三項都有才給出場建議。
+只有碰到這些才建議出場：跌破 5 日線、跌破進場價約 2%、週五且獲利 15% 以上、週五收盤前獲利 5% 以上不留週末、KD 死亡交叉且量縮（提示考慮）。
+不要因為買賣壓比例或短線震盪改口。每次都算出現在賣掉扣完手續費和稅實拿多少。`],
+['基本面分析師',`請用基本面分析師的角度分析這檔股票：
+1. 公司在做什麼、在產業裡的位置（是不是龍頭）
+2. 最近幾個月營收年增率、毛利率變化
+3. 今年和明年 EPS 預估、本益比和同業比較
+4. 法人（例如摩根大通等）最新目標價，用本益比和目標價算合理價
+5. 最大的風險
+最後回答：值不值得續抱、預估還有多少獲利空間。資料要附來源和日期。`],
+['技術分析師',`請用技術分析師的角度看這張 K 線圖：
+1. 趨勢方向（多頭、空頭、盤整）
+2. 支撐和壓力價位
+3. 成交量變化
+4. 均線、KD、RSI、MACD 的狀態
+5. 有沒有明顯型態，是主力在買還是在賣
+6. 是突破、假突破、反轉還是整理
+最後給我：盤面強或弱、關鍵價位、最可能的走法。`],
+['機構交易員：大盤怎麼看',`請用機構交易員的多維度框架分析現在的台股：
+1. 市場現在在交易什麼主題
+2. 最大的風險是什麼
+3. 有哪些互相矛盾的訊號
+4. 接下來機率最高的方向
+5. 現在該進攻、等待還是保守
+最後一句話：偏多、偏空或中性，以及理由。`]];
+function renderPrompts(){$('#prompts').innerHTML=PROMPTS.map(([t,p],i)=>`<details class="wp"><summary><b>${t}</b></summary><div class="pr" id="pr${i}">${p}</div><button class="btn ghost" onclick="copyPr(${i},this)">複製這段</button></details>`).join('')}
+function copyPr(i,b){const t=PROMPTS[i][1];const done=()=>{b.textContent='已複製';setTimeout(()=>b.textContent='複製這段',1500)};
+  if(navigator.clipboard)navigator.clipboard.writeText(t).then(done,()=>{fallbackCopy(t);done()});else{fallbackCopy(t);done()}}
+function fallbackCopy(t){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(e){}a.remove()}
+renderPrompts();
 load().then(initLive);
 </script>
 </body>

@@ -447,7 +447,7 @@ function pickCard(c,i){
   ${T.can_enter?`<button class="btn" onclick="addHold('${c.id}',${c.close},${sh})">我買了</button>`:''}</div>`;
 }
 function addHold(id,px,sh,dt,plan,mode){const H=store('holds')||[];const nm=(S.find(x=>x.id===id)||{}).name||(NAMES||{})[id]||'';H.push({id,px,sh,dt:dt||T.date,name:nm,plan:plan||'m',mode:mode||'r'});store('holds',H);
-  const b=event&&event.target;if(b){b.textContent='已加入「我的股票」';b.disabled=true;b.classList.add('ghost')}setTimeout(()=>{const y=scrollY;renderToday();scrollTo(0,y)},800)}
+  const b=event&&event.target;if(b&&b.id!=='aAdd'&&b.tagName==='BUTTON'){b.textContent='已加入「我的股票」';b.disabled=true;b.classList.add('ghost')}setTimeout(()=>{const y=scrollY;renderToday();scrollTo(0,y)},800)}
 $('#aAdd').onclick=()=>{const id=$('#aId').value.trim(),px=+$('#aPx').value;if(!id||!px)return alert('請填代號和買進價');
   const [pl,md]=$('#aPlan').value.split(':');addHold(id,px,+$('#aSh').value||sharesFor(px),$('#aDt').value||T.date,pl,md);$('#aId').value=$('#aPx').value=$('#aSh').value='';renderMine()};
 function tdays(d){let n=0,x=new Date(d),e=new Date(T.date);while(x<e){x.setDate(x.getDate()+1);if(x.getDay()%6)n++}return n}

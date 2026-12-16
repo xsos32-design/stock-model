@@ -379,7 +379,7 @@ function reasons(c){const f=c.factors,r=[];
 
 // ---------- 試算表看盤（低調模式）：即時價＋技術指標，外觀像 Excel ----------
 const XL={timer:null,sel:null};
-function xlIds(){let w=store('watch');if(!w){w=[...new Set([...(store('holds')||[]).map(h=>h.id),...(S||[]).slice(0,5).map(c=>c.id)])];store('watch',w)}return w}
+function xlIds(){const w=store('watch');if(w)return w;return [...new Set([...(store('holds')||[]).map(h=>h.id),...((T&&T.candidates)||[]).slice(0,5).map(c=>c.id),'0050'])]}
 function ema(a,n){const k=2/(n+1);let e=null;return a.map(x=>e=e==null?x:x*k+e*(1-k))}
 function rsi14(c){let up=0,dn=0;const out=[];for(let i=0;i<c.length;i++){if(i){const d=c[i]-c[i-1];up=(up*13+Math.max(d,0))/14;dn=(dn*13+Math.max(-d,0))/14}out.push(dn?100-100/(1+up/dn):50)}return out}
 function xlTech(P,q){
@@ -406,7 +406,7 @@ async function xlRender(){
   let Q={};try{const r=await fetch(`${WORKER}/quote?ids=${ids.join(',')}`);const j=await r.json();if(!j.error)Q=j.quotes||{}}catch(e){}
   const rows=[];
   for(const id of ids){let P=null;try{P=await getPx(id)}catch(e){}
-    const q=Q[id],h=H.find(x=>x.id===id),name=(q&&q.name)||NAMES[id]||'';
+    const q=Q[id],h=H.find(x=>x.id===id),name=NAMES[id]||((T&&T.candidates)||[]).find(c=>c.id===id)?.name||(q&&q.name)||'';
     if(!P||P.c.length<30){rows.push({id,name,q,t:null,h});continue}
     rows.push({id,name,q,t:xlTech(P,q),h})}
   const f=(x,d=2)=>x==null||isNaN(x)?'':(+x).toFixed(d);

@@ -67,6 +67,16 @@ for x in tw:
         rows.append(dict(date=roc(x["Date"]), stock_id=c, open=f(x["OpeningPrice"]), high=f(x["HighestPrice"]), low=f(x["LowestPrice"]),
                          close=f(x["ClosingPrice"]), volume=f(x["TradeVolume"]), value=f(x["TradeValue"])))
         name_of.setdefault(c, x.get("Name")); mkt_of.setdefault(c, "twse")
+# TWSE OpenAPI STOCK_DAY_ALL lags one trading day; the main-site CSV has today's close after ~14:30
+try:
+    import csv, io
+    _t = urllib.request.urlopen(urllib.request.Request("https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY_ALL?response=csv", headers={"User-Agent": "Mozilla/5.0"}), timeout=90).read().decode("utf-8-sig", "ignore")
+    for rr in csv.reader(io.StringIO(_t)):
+        if len(rr) >= 9 and re.fullmatch(SID, rr[1].strip()):
+            rows.append(dict(date=roc(rr[0]), stock_id=rr[1].strip(), open=f(rr[5]), high=f(rr[6]), low=f(rr[7]), close=f(rr[8]), volume=f(rr[3]), value=f(rr[4])))
+            name_of.setdefault(rr[1].strip(), rr[2].strip()); mkt_of.setdefault(rr[1].strip(), "twse")
+except Exception as e:
+    print("twse rwd daily failed", e)
 tp = get("https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes") or []
 for x in tp:
     c = x.get("SecuritiesCompanyCode", "")
@@ -92,9 +102,22 @@ for x in mi:
         ta = pd.read_csv(f"{LIVE}/taiex_add.csv", parse_dates=["date"]) if os.path.exists(f"{LIVE}/taiex_add.csv") else pd.DataFrame(columns=["date", "close"])
         pd.concat([ta[pd.to_datetime(ta.date) != d], pd.DataFrame([{"date": d, "close": c}])]).to_csv(f"{LIVE}/taiex_add.csv", index=False)
 
+try:
+    _j = json.loads(urllib.request.urlopen(urllib.request.Request("https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?type=IND&response=json", headers={"User-Agent": "Mozilla/5.0"}), timeout=90).read().decode("utf-8"))
+    for _tb in _j.get("tables") or []:
+        for _r in _tb.get("data") or []:
+            if _r and _r[0] == "發行量加權股價指數":
+                d = roc(_j.get("date")); c_ = f(_r[1])
+                if pd.notna(d) and c_ == c_:
+                    taiex = pd.concat([taiex[taiex.date != d], pd.DataFrame([{"date": d, "close": c_}])]).sort_values("date")
+                    ta = pd.read_csv(f"{LIVE}/taiex_add.csv", parse_dates=["date"]) if os.path.exists(f"{LIVE}/taiex_add.csv") else pd.DataFrame(columns=["date", "close"])
+                    pd.concat([ta[pd.to_datetime(ta.date) != d], pd.DataFrame([{"date": d, "close": c_}])]).to_csv(f"{LIVE}/taiex_add.csv", index=False)
+except Exception as e:
+    print("twse rwd index failed", e)
+
 # ---------------- monthly revenue ----------------
 have = set(zip(rev.stock_id, rev.revenue_year, rev.revenue_month)); add = []
-for url in ("https://openapi.twse.com.tw/v1/opendata/t187ap05_P", "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O"):
+for url in ("https://openapi.twse.com.tw/v1/opendata/t187ap05_L", "https://openapi.twse.com.tw/v1/opendata/t187ap05_P", "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O"):
     for x in get(url) or []:
         c = x.get("公司代號", ""); ym = re.sub(r"\D", "", str(x.get("資料年月", "")))
         if not re.fullmatch(r"[1-9]\d{3}", c) or len(ym) < 4: continue

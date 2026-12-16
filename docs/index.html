@@ -90,6 +90,30 @@ details.card[open]>summary{margin-bottom:10px}
 .back{background:none;border:0;color:var(--blue);font-size:17px;padding:6px 0 10px;min-height:44px}
 .ptitle{font-size:22px;font-weight:700;margin:2px 4px 10px}
 .rl{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line)}.rl:last-child{border:0}.rl .s{color:var(--mut);font-size:14px}
+/* ---------- 試算表看盤（低調模式） ---------- */
+#xl{display:none;position:fixed;inset:0;z-index:999;background:#fff;color:#222;font:13px -apple-system,"Microsoft JhengHei","PingFang TC",sans-serif;overflow:auto;-webkit-overflow-scrolling:touch}
+#xl.on{display:block}
+#xl .xbar{position:sticky;top:0;z-index:3;background:#217346;color:#fff;padding:calc(6px + env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-right,0px)) 6px max(10px,env(safe-area-inset-left,0px));display:flex;align-items:center;gap:8px}
+#xl .xbar b{font-weight:600;font-size:14px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#xl .xbar button{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:4px;padding:5px 9px;font-size:13px}
+#xl .xrib{background:#f3f3f3;border-bottom:1px solid #d4d4d4;padding:4px 10px;display:flex;gap:6px;align-items:center;font-size:12px;color:#444}
+#xl .xrib .fx{font-style:italic;color:#666;border-right:1px solid #ccc;padding-right:6px}
+#xl .xrib input{flex:1;border:1px solid #c8c8c8;background:#fff;padding:4px 6px;font:12px monospace;color:#222;border-radius:0}
+#xl .xrib button{border:1px solid #c8c8c8;background:#fff;color:#222;padding:4px 8px;font-size:12px}
+#xl table{border-collapse:collapse;min-width:100%;font-variant-numeric:tabular-nums}
+#xl th,#xl td{border:1px solid #d4d4d4;padding:4px 6px;white-space:nowrap;text-align:right;height:24px}
+#xl thead th{background:#efefef;color:#555;font-weight:400;position:sticky;top:0;z-index:2}
+#xl thead tr.h2 th{background:#f7f7f7;color:#222;font-weight:600}
+#xl td.rn,#xl th.rn{background:#efefef;color:#666;text-align:center;width:28px;position:sticky;left:0;z-index:1}
+#xl td.l,#xl th.l{text-align:left}
+#xl tr.sel td{background:#e8f1fb}
+#xl td.note{text-align:left;white-space:normal;color:#444;background:#fffbe6;font-size:12px;line-height:1.6}
+#xl.col .up{color:#c00}#xl.col .dn{color:#080}
+#xl .up,#xl .dn{color:inherit}
+#xl .xft{z-index:4;display:flex;gap:0;border-top:1px solid #d4d4d4;background:#f3f3f3;position:sticky;bottom:0;padding-bottom:env(safe-area-inset-bottom,0px)}
+#xl .xft span{padding:6px 14px;border-right:1px solid #d4d4d4;font-size:12px;color:#444}
+#xl .xft span.on{background:#fff;color:#217346;font-weight:600;border-bottom:2px solid #217346}
+#xl .xft em{margin-left:auto;padding:6px 10px;font-style:normal;color:#888;font-size:11px}
 </style>
 </head>
 <body>
@@ -127,7 +151,7 @@ details.card[open]>summary{margin-bottom:10px}
 </section>
 
 <section id="mine" class="sec">
-  <div class="ptitle">我的股票</div>
+  <div class="ptitle">我的股票 <button class="btn sm ghost" style="float:right" onclick="xlOpen(true)">▦ 試算表模式</button></div>
   <div class="card" id="mineSum"></div>
   <div id="mineList"></div>
   <div class="card"><h2>手動新增</h2><div class="hint">已經在別的地方買了，填這裡讓網站幫你算哪天賣、停損價。</div>
@@ -149,6 +173,7 @@ details.card[open]>summary{margin-bottom:10px}
   <div class="ptitle">更多</div>
   <div class="menu">
     <button onclick="go('plans')"><span class="ic">◔</span><span><b>三套做法比較</b><span class="hint">短期、中期、長期各賺多少？想換一套來這裡看</span></span><span class="go">›</span></button>
+    <button onclick="xlOpen(true)"><span class="ic">▦</span><span><b>試算表看盤（低調模式）</b><span class="hint">外觀像 Excel：即時價、均線、KD、MACD、RSI。下次打開網站會直接停在這個畫面</span></span><span class="go">›</span></button>
     <button onclick="go('record')"><span class="ic">✓</span><span><b>成績</b><span class="hint">照著網站做，錢變多少？推薦股後來漲跌</span></span><span class="go">›</span></button>
     <button onclick="go('mind')"><span class="ic">✎</span><span><b>心法</b><span class="hint">你的規則測過的結果、過去的教訓、分析提示詞</span></span><span class="go">›</span></button>
     <button onclick="go('help')"><span class="ic">?</span><span><b>說明</b><span class="hint">網站怎麼用、為什麼這樣做</span></span><span class="go">›</span></button>
@@ -315,6 +340,11 @@ details.card[open]>summary{margin-bottom:10px}
   <div class="warn">歷史回測不代表未來一定賺錢。本站不是投資建議，請自行判斷。資料來源：FinMind、證交所、櫃買中心。</div>
 </section>
 </main>
+<div id="xl"><div class="xbar"><b>第四季 庫存盤點彙總.xlsx</b><button id="xlCol">格式</button><button id="xlRf">重新計算</button><button id="xlX">✕</button></div>
+  <div class="xrib"><span class="fx">fx</span><input id="xlIn" placeholder="輸入代號新增，例如 2330" inputmode="numeric"><button id="xlAdd">插入列</button></div>
+  <div id="xlBody"></div>
+  <div class="xft"><span class="on">工作表1</span><span>工作表2</span><em id="xlAt"></em></div></div>
+
 
 <nav class="tabs">
   <button data-s="today" class="on"><b>◉</b>今天</button>
@@ -347,11 +377,65 @@ function reasons(c){const f=c.factors,r=[];
   if(f['120日漲幅>30%'])r.push('趨勢強');
   r.push('接近一年新高');return r}
 
+// ---------- 試算表看盤（低調模式）：即時價＋技術指標，外觀像 Excel ----------
+const XL={timer:null,sel:null};
+function xlIds(){let w=store('watch');if(!w){w=[...new Set([...(store('holds')||[]).map(h=>h.id),...(S||[]).slice(0,5).map(c=>c.id)])];store('watch',w)}return w}
+function ema(a,n){const k=2/(n+1);let e=null;return a.map(x=>e=e==null?x:x*k+e*(1-k))}
+function rsi14(c){let up=0,dn=0;const out=[];for(let i=0;i<c.length;i++){if(i){const d=c[i]-c[i-1];up=(up*13+Math.max(d,0))/14;dn=(dn*13+Math.max(-d,0))/14}out.push(dn?100-100/(1+up/dn):50)}return out}
+function xlTech(P,q){
+  let d=[...P.d],h=[...P.h],l=[...P.l],c=[...P.c],v=[...P.v];
+  if(q&&q.last){const td=tpeNow().date;if(d[d.length-1]!==td){d.push(td);h.push(q.high||q.last);l.push(q.low||q.last);c.push(q.last);v.push(q.vol||0)}}
+  const n=c.length,m=(k)=>n>=k?c.slice(n-k).reduce((a,b)=>a+b,0)/k:null;
+  const [K,D]=kd(h,l,c),dif=ema(c,12).map((x,i)=>x-ema(c,26)[i]),sig=ema(dif,9),hist=dif.map((x,i)=>x-sig[i]),R=rsi14(c);
+  const v5=v.slice(Math.max(0,n-6),n-1),va=v5.reduce((a,b)=>a+b,0)/(v5.length||1);
+  const hi250=Math.max(...h.slice(Math.max(0,n-250)));
+  return {last:c[n-1],prev:c[n-2],m5:m(5),m20:m(20),m60:m(60),k:K[n-1],d:D[n-1],hist:hist[n-1],hist1:hist[n-2],rsi:R[n-1],vr:va?v[n-1]/va:null,vol:v[n-1],nearHi:c[n-1]/hi250}
+}
+function xlNote(t,h){const r=[];
+  r.push(t.last>t.m5&&t.m5>t.m20&&t.m20>t.m60?'均線多頭排列（價>5>20>60）':t.last<t.m20?'跌破 20 日線':'均線整理中');
+  r.push(`KD ${t.k.toFixed(0)}/${t.d.toFixed(0)}${t.k>80?'（高檔）':t.k<20?'（低檔）':''}`);
+  r.push(`MACD 柱 ${t.hist>=0?'紅':'綠'}${Math.abs(t.hist)>Math.abs(t.hist1)?'放大':'縮小'}`);
+  r.push(`RSI ${t.rsi.toFixed(0)}${t.rsi>=50?'（50 以上偏多）':'（50 以下偏弱）'}`);
+  if(t.vr)r.push(`量比 ${t.vr.toFixed(1)}`);
+  r.push(`離一年最高 ${pct(t.nearHi-1)}`);
+  if(h){const R=rule(h);r.push(`持有：買 ${h.px}，停損 ${(h.px*(1-R.stop)).toFixed(2)}${t.last<=h.px*(1-R.stop)?' ← 已跌破，照規則賣':''}`)}
+  r.push('回測提醒：單看這些指標沒有優勢，買賣照網站規則');
+  return r.join('　｜　')}
+async function xlRender(){
+  const ids=xlIds(),H=store('holds')||[];await ensureNames();
+  let Q={};try{const r=await fetch(`${WORKER}/quote?ids=${ids.join(',')}`);const j=await r.json();if(!j.error)Q=j.quotes||{}}catch(e){}
+  const rows=[];
+  for(const id of ids){let P=null;try{P=await getPx(id)}catch(e){}
+    const q=Q[id],h=H.find(x=>x.id===id),name=(q&&q.name)||NAMES[id]||'';
+    if(!P||P.c.length<30){rows.push({id,name,q,t:null,h});continue}
+    rows.push({id,name,q,t:xlTech(P,q),h})}
+  const f=(x,d=2)=>x==null||isNaN(x)?'':(+x).toFixed(d);
+  const head=`<thead><tr><th class="rn"></th>${'ABCDEFGHIJKL'.split('').map(x=>`<th>${x}</th>`).join('')}</tr>
+    <tr class="h2"><th class="rn">1</th><th class="l">代號</th><th class="l">品名</th><th>單價</th><th>增減%</th><th>量比</th><th>5日</th><th>20日</th><th>K</th><th>D</th><th>MACD</th><th>RSI</th><th>持有</th></tr></thead>`;
+  const body=rows.map((r,i)=>{const t=r.t||{},ch=t.last&&t.prev?t.last/t.prev-1:null,pl=r.h&&t.last?t.last/r.h.px-1:null,sel=XL.sel===r.id;
+    return `<tr class="${sel?'sel':''}" data-id="${r.id}"><td class="rn">${i+2}</td><td class="l">${r.id}</td><td class="l">${r.name}</td><td>${f(t.last)}</td><td class="${cls(ch)}">${ch==null?'':(ch*100).toFixed(2)}</td><td>${f(t.vr,1)}</td><td class="${cls(t.last-t.m5)}">${f(t.m5)}</td><td class="${cls(t.last-t.m20)}">${f(t.m20)}</td><td>${f(t.k,0)}</td><td>${f(t.d,0)}</td><td class="${cls(t.hist)}">${f(t.hist,2)}</td><td>${f(t.rsi,0)}</td><td class="${cls(pl)}">${pl==null?'':(pl*100).toFixed(1)+'%'}</td></tr>`
+      +(sel&&r.t?`<tr><td class="rn"></td><td class="note" colspan="12"><div style="position:sticky;left:36px;width:calc(100vw - 60px)">${xlNote(r.t,r.h).split('　｜　').join('<br>')}<br><a href="#" onclick="xlDel('${r.id}');return false" style="color:#888">刪除此列</a></div></td></tr>`:'')}).join('');
+  const empty=Array.from({length:Math.max(3,15-rows.length)},(_,k)=>`<tr><td class="rn">${rows.length+2+k}</td>${'<td></td>'.repeat(12)}</tr>`).join('');
+  $('#xlBody').innerHTML=`<table>${head}<tbody>${body}${empty}</tbody></table>`;
+  $('#xlBody').querySelectorAll('tr[data-id]').forEach(tr=>tr.onclick=()=>{XL.sel=XL.sel===tr.dataset.id?null:tr.dataset.id;xlRender()});
+  const tm=Object.values(Q)[0]?.time;const n=tpeNow();
+  $('#xlAt').textContent=tm&&n.hm>=9*60&&n.hm<=13*60+35?`已更新 ${tm}`:'就緒';
+}
+function xlDel(id){store('watch',xlIds().filter(x=>x!==id));XL.sel=null;xlRender()}
+function xlOpen(on){$('#xl').classList.toggle('on',on);store('xlMode',on);document.body.style.overflow=on?'hidden':'';clearInterval(XL.timer);
+  if(on){xlRender();XL.timer=setInterval(()=>{const n=tpeNow();if(n.hm>=9*60&&n.hm<=13*60+35)xlRender()},20000)}}
+$('#xlX').onclick=()=>xlOpen(false);$('#xlRf').onclick=xlRender;
+$('#xlCol').onclick=()=>{const c=!$('#xl').classList.contains('col');$('#xl').classList.toggle('col',c);store('xlCol',c)};
+if(store('xlCol'))$('#xl').classList.add('col');
+$('#xlAdd').onclick=()=>{const id=$('#xlIn').value.trim().toUpperCase();if(!/^\d{4,6}[A-Z]?$/.test(id))return;const w=xlIds();if(!w.includes(id))w.push(id);store('watch',w);$('#xlIn').value='';xlRender()};
+$('#xlIn').onkeydown=e=>{if(e.key==='Enter')$('#xlAdd').click()};
+
 async function load(){
   const v='?t='+Date.now();
   SP=fetch('data/stocks.json'+v).then(r=>r.json()).then(j=>{S=j;return j}).catch(()=>[]);
   T=await (await fetch('data/today.json'+v)).json();
   renderToday(); renderRecord(); taiexChart();
+  if(store('xlMode'))xlOpen(true);
   await SP; const on=(document.querySelector('.sec.on')||{}).id; if(on==='today')renderToday(); if(on==='mine')renderMine();
 }
 const WD='日一二三四五六';
@@ -501,7 +585,7 @@ $('#aAdd').onclick=()=>{const id=$('#aId').value.trim(),px=+$('#aPx').value;if(!
 function tdays(d){let n=0,x=new Date(d),e=new Date(T.date);while(x<e){x.setDate(x.getDate()+1);if(x.getDay()%6)n++}return n}
 function addBD(d,k){let x=new Date(d);while(k>0){x.setDate(x.getDate()+1);if(x.getDay()%6)k--}return (x.getMonth()+1)+'/'+x.getDate()}
 let NAMES=null, LIVEQ={}, LIVEAT='';
-async function ensureNames(){if(NAMES)return;try{NAMES=await (await fetch('data/names.json?t='+(T?T.generated:'')).json())}catch(e){NAMES={}}}
+async function ensureNames(){if(NAMES)return;try{NAMES=await (await fetch('data/names.json?t='+(T?T.generated:''))).json()}catch(e){NAMES={}}}
 async function lastPx(id){try{const P=await getPx(id);const n=P.c.length;return {close:P.c[n-1],prev:P.c[n-2],d:P.d[n-1]}}catch(e){return {}}}
 async function refreshLive(ids){const n=tpeNow();if(!(n.hm>=9*60&&n.hm<=13*60+35)||!ids.length)return;
   try{const r=await fetch(`${WORKER}/quote?ids=${ids.join(',')}`);const j=await r.json();if(!j.error){LIVEQ=j.quotes;LIVEAT=Object.values(j.quotes)[0]?.time||''}}catch(e){}}

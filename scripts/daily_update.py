@@ -187,6 +187,7 @@ gr = rv.groupby("stock_id")
 rv["yoy"] = rv.revenue / rv.rev_ly - 1
 rv["yoy3"] = gr.revenue.transform(lambda s: s.rolling(3).sum()) / gr.rev_ly.transform(lambda s: s.rolling(3).sum()) - 1
 rv["yoy3_prev"] = gr.yoy3.shift(3)
+rv["mom"] = rv.revenue / gr.revenue.shift(1) - 1; rv["yoy_prev"] = gr.yoy.shift(1)
 lastrev = rv.groupby("stock_id").tail(1).set_index("stock_id")
 fin = fin.sort_values(["stock_id", "date"]); fin["gm_ly"] = fin.groupby("stock_id").gm.shift(4)
 dl = {3: (5, 15), 6: (8, 14), 9: (11, 14), 12: (3, 31)}
@@ -216,6 +217,9 @@ for sid_, r in cur.iterrows():
                     yoy=None if lr is None or lr.yoy != lr.yoy else round(float(lr.yoy), 4),
                     yoy3=None if lr is None or lr.yoy3 != lr.yoy3 else round(float(lr.yoy3), 4),
                     rev_month=None if lr is None else f"{int(lr.revenue_year)}-{int(lr.revenue_month):02d}",
+                    rev=None if lr is None or lr.revenue != lr.revenue else round(float(lr.revenue) / 1e8, 2),
+                    mom=None if lr is None or lr.mom != lr.mom else round(float(lr.mom), 4),
+                    yoy_prev=None if lr is None or lr.yoy_prev != lr.yoy_prev else round(float(lr.yoy_prev), 4),
                     score=int(sum(facts.values())), factors=facts, checks=checks,
                     etf=sid_.startswith("00"), signal=all(checks.values()) and not sid_.startswith("00"), disposed=disposed.get(sid_), notice=notice.get(sid_)))
 def clean(o):
@@ -345,6 +349,24 @@ json.dump(clean(S.to_dict("records")), open(f"{DOCS}/stocks.json", "w"), ensure_
 json.dump(dict(date=today["date"], can_enter=today["can_enter"], mkt_up=mkt_up, gate=gate_reasons,
                picks=[dict(id=x["id"], name=x["name"], close=x["close"], score=x["score"]) for x in cand.head(20).to_dict("records")]),
           open(f"{LIVE}/history/{today['date']}.json", "w"), ensure_ascii=False)
+
+# ---------------- upcoming events: ex-rights / ex-dividend (TWSE + TPEx official schedules) ----------------
+try:
+    evs = []
+    def _roc(x):
+        x = str(x or "").strip()
+        return f"{int(x[:-4]) + 1911}-{x[-4:-2]}-{x[-2:]}" if len(x) >= 6 and x.isdigit() else None
+    for x in get("https://openapi.twse.com.tw/v1/exchangeReport/TWT48U_ALL", UA) or []:
+        d = _roc(x.get("Date")); cd = x.get("CashDividend") or ""
+        if d: evs.append(dict(id=x.get("Code"), date=d, kind="除" + (x.get("Exdividend") or "息"), cash=float(cd) if cd.replace(".", "", 1).isdigit() and float(cd) > 0 else None))
+    for x in get("https://www.tpex.org.tw/openapi/v1/tpex_exright_prepost", UA) or []:
+        d = _roc(x.get("ExRrightsExDividendDate")); cd = x.get("CashDividend") or ""
+        try: cdv = float(cd)
+        except Exception: cdv = 0
+        if d: evs.append(dict(id=x.get("SecuritiesCompanyCode"), date=d, kind=x.get("ExRrightsExDividend") or "除權息", cash=cdv if cdv > 0 else None))
+    json.dump(dict(date=today["date"], events=[e for e in evs if e["id"] and e["date"] >= today["date"]]), open(f"{DOCS}/events.json", "w"), ensure_ascii=False)
+except Exception as e:
+    print("events failed", e)
 
 # ---------------- live track record: candidates archived >= 20 trading days ago ----------------
 recs = []

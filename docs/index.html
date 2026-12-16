@@ -321,6 +321,7 @@ details.card[open]>summary{margin-bottom:10px}
     <div class="check"><span>❌ 排除虧損股、業績暴雷股、只買收盤接近最高</span><b>年化少 2～3%</b></div>
     <div class="check"><span>👀 族群輪動：最弱 20% 族群的股票不買</span><b>後段年化 +1.8%，前段沒差</b></div>
     <div class="check"><span>❌ 資金水位表（景氣＋法人籌碼＋技術綜合分決定 0050 抱多少）</span><b>前段較好、後段較差</b></div>
+    <div class="check"><span>👀 新公布營收年增轉負就先賣</span><b>原始回測兩段都好，但隨機剔除訊號後只有 4/12 次兩段都贏，先當提醒</b></div>
     <div class="check"><span>❌ 每週短線：週一買、跌 2% 或破 5 日線賣、週五出場</span><b>5 年平均每次賠 0.7%</b></div>
     <div class="check"><span>❌ 本益比、淨值比低於同業、法人 5 日買超、K 值 85 不追</span><b>不穩定或變差（看「心法」頁）</b></div>
   </details>
@@ -590,10 +591,22 @@ async function ensureNames(){if(NAMES)return;try{NAMES=await (await fetch('data/
 async function lastPx(id){try{const P=await getPx(id);const n=P.c.length;return {close:P.c[n-1],prev:P.c[n-2],d:P.d[n-1]}}catch(e){return {}}}
 async function refreshLive(ids){const n=tpeNow();if(!(n.hm>=9*60&&n.hm<=13*60+35)||!ids.length)return;
   try{const r=await fetch(`${WORKER}/quote?ids=${ids.join(',')}`);const j=await r.json();if(!j.error){LIVEQ=j.quotes;LIVEAT=Object.values(j.quotes)[0]?.time||''}}catch(e){}}
+let EVENTS=null;
+async function ensureEvents(){if(EVENTS)return;try{EVENTS=(await (await fetch('data/events.json?t='+(T?T.date:''))).json()).events||[]}catch(e){EVENTS=[]}}
+function revRow(c){if(!c||c.yoy==null)return '';const turn=c.yoy<0&&c.yoy_prev!=null&&c.yoy_prev>=0;
+  return `<div class="check"><span>營收（${(c.rev_month||'').replace('-','年')}月）<div class="hint">${turn?'<b style="color:var(--red)">年增剛轉負</b>：回測略有參考價值但不穩定，只提醒不強制':'每月 10 日前公布上個月營收'}</div></span><b>${c.rev!=null?c.rev+' 億・':''}月增 <span class="${cls(c.mom)}">${pct(c.mom)}</span>・年增 <span class="${cls(c.yoy)}">${pct(c.yoy)}</span></b></div>`}
+function evRow(id){const td=(T&&T.date)||'';const L=(EVENTS||[]).filter(e=>e.id===id&&e.date>=td).slice(0,3);if(!L.length)return '';
+  return `<div class="check"><span>即將發生<div class="hint">除息當天股價會扣掉股利，看起來像下跌，不是真的跌；停損請用「扣回股利」後的價格判斷</div></span><b style="color:#d97706">${L.map(e=>`${e.date.slice(5).replace('-','/')} ${e.kind}${e.cash?` 每股 ${e.cash} 元`:''}`).join('<br>')}</b></div>`}
+async function toggleNews(b,id){const box=b.closest('.card').querySelector('.newsbox');if(box.dataset.on){box.innerHTML='';delete box.dataset.on;b.textContent='看新聞';return}
+  box.dataset.on=1;b.textContent='收起新聞';box.innerHTML='<div class="mut" style="margin-top:6px">載入新聞中…</div>';
+  try{const j=await (await fetch(`${WORKER}/news?q=${id}`)).json();const it=(j.items||[]).slice(0,6);
+    box.innerHTML=it.length?`<div style="margin-top:8px">${it.map(x=>{const d=new Date(x.d),key=/法說|說明會|投資論壇|除息|除權|營收|財報|獲利/.test(x.t);
+      return `<div class="check"><span><a href="${x.l}" target="_blank" rel="noopener" style="color:var(--fg)">${key?'📌 ':''}${x.t.replace(/^【公告】/,'<span class="tag">公告</span> ')}</a></span><b class="mut" style="font-size:12px;white-space:nowrap">${isNaN(d)?'':(d.getMonth()+1)+'/'+d.getDate()}</b></div>`}).join('')}<div class="mut" style="font-size:12px">來源：Yahoo 股市（含公司公告）・📌 = 法說會、除權息、營收、財報相關</div></div>`:'<div class="mut" style="margin-top:6px">最近沒有新聞</div>'}
+  catch(e){box.innerHTML='<div class="mut" style="margin-top:6px">新聞暫時抓不到，稍後再試</div>'}}
 async function renderMine(){
   const H=store('holds')||[];
   if(!H.length){$('#mineSum').innerHTML='<div>還沒有股票。</div><div class="hint">在「今天」按「我買了」，或用下面手動新增。資料只存在這支手機，不會上傳。</div>';$('#mineList').innerHTML='';return}
-  await ensureNames(); await refreshLive([...new Set(H.map(h=>h.id))]);
+  await ensureNames(); await ensureEvents(); await refreshLive([...new Set(H.map(h=>h.id))]);
   let tot=0,cost=0,todo=0;const cards=[];
   for(const [i,h] of H.entries()){
     const c=S.find(x=>x.id===h.id)||{}, lp=c.close?{}:await lastPx(h.id), q=LIVEQ[h.id];
@@ -614,8 +627,9 @@ async function renderMine(){
       <div class="check"><span>停損價（跌 ${Math.round(R.stop*100)}%）<div class="hint">跌到這裡就賣，避免越賠越多</div></span><b>${stopPx}${now?` <span class="mut" style="font-size:13px">還差 ${pct(stopPx/now-1)}</span>`:''}</b></div>
       ${tpPx?`<div class="check"><span>先賣價（漲 ${Math.round(R.tp*100)}%）<div class="hint">漲到這裡就賣，先把賺的放口袋</div></span><b>${tpPx}</b></div>`:''}
       <div class="check"><span>預計賣出<div class="hint">到這天 13:25～13:30 賣掉</div></span><b>${addBD(h.dt,N)}${left>0?`（剩 ${left} 個交易日）`:'（已到期）'}</b></div>
+      ${revRow(c)}${evRow(h.id)}
       <div class="bar"><i style="width:${Math.min(100,d/N*100)}%"></i></div>
-      <div class="row" style="margin-top:6px"><button class="btn ghost" style="margin:0" onclick="toggleChart(this,'${h.id}')">看走勢圖</button><div style="flex:0 0 0"></div><button class="btn sm ghost" style="flex:0 0 auto" onclick="delHold(${i})">刪除</button></div><div></div>${weiPanel(h.id,h.px,h.sh)}</div>`)}
+      <div class="row" style="margin-top:6px"><button class="btn ghost" style="margin:0" onclick="toggleChart(this,'${h.id}')">看走勢圖</button><div style="flex:0 0 0"></div><button class="btn ghost" style="margin:0" onclick="toggleNews(this,'${h.id}')">看新聞</button><div style="flex:0 0 0"></div><button class="btn sm ghost" style="flex:0 0 auto" onclick="delHold(${i})">刪除</button></div><div></div><div class="newsbox"></div>${weiPanel(h.id,h.px,h.sh)}</div>`)}
   $('#mineList').innerHTML=cards.join('');
   $('#mineSum').innerHTML=`<div class="mut">如果現在全部賣掉，扣完手續費和稅：${LIVEAT?'（即時）':''}</div><div class="pl ${cls(tot)}">${money(tot)}</div>
     <div class="mut">共 ${H.length} 檔・投入約 ${Math.round(cost).toLocaleString()} 元・報酬 ${pct(tot/cost)}</div>

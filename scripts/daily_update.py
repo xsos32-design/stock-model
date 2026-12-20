@@ -429,4 +429,33 @@ for sid_, g_ in h.groupby("stock_id"):
               open(f"{DOCS}/px/{sid_}.json", "w"), separators=(",", ":"))
 tx2 = taiex.tail(130)
 json.dump({"d": [d.strftime("%m-%d") for d in pd.to_datetime(tx2.date)], "c": tx2.close.round(2).tolist()}, open(f"{DOCS}/px/TAIEX.json", "w"))
+
+# ---------------- past model signals inside the chart window (replay + practice game) ----------------
+try:
+    win0 = last[0]; mkt_ok = (tx > ma60).to_dict()
+    sig_out = {}
+    for sid_, g_ in px[px.stock_id.str.fullmatch(r"[1-9]\d{3}")].groupby("stock_id"):
+        g_ = g_[g_.date >= win0 - pd.Timedelta(days=60)].reset_index(drop=True)
+        if len(g_) < 25: continue
+        ok = ((g_.close >= 0.98 * g_.hi250) & (g_.val20 >= 2e7) & (g_.close >= 10) & (g_.close < g_.prevc * 1.095)).to_numpy()
+        C_, L_, D_ = g_.close.to_numpy(), g_.low.to_numpy(), g_.date.to_list()
+        i, out_ = 0, []
+        while i < len(g_):
+            if ok[i] and D_[i] >= win0:
+                e = C_[i]; j = i + 1; ex = None
+                while j < len(g_):
+                    if L_[j] <= e * 0.9: ex = (j, round(e * 0.9, 2), "stop"); break
+                    if j - i >= 20: ex = (j, float(C_[j]), "20d"); break
+                    j += 1
+                gr = int(bool(mkt_ok.get(D_[i], False)))
+                if ex:
+                    r = ex[1] / e - 1 - COST
+                    out_.append([D_[i].strftime("%m-%d"), round(float(e), 2), D_[ex[0]].strftime("%m-%d"), round(float(ex[1]), 2), round(float(r), 4), ex[2], gr]); i = ex[0] + 1; continue
+                out_.append([D_[i].strftime("%m-%d"), round(float(e), 2), None, None, round(float(C_[-1] / e - 1 - COST), 4), "open", gr]); break
+            i += 1
+        if out_: sig_out[sid_] = out_
+    json.dump(sig_out, open(f"{DOCS}/signals.json", "w"), ensure_ascii=False, separators=(",", ":"))
+    print("signals", len(sig_out))
+except Exception as e:
+    print("signals failed", e)
 print("px files written")

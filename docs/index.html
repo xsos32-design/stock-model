@@ -175,6 +175,7 @@ details.card[open]>summary{margin-bottom:10px}
     <button onclick="go('plans')"><span class="ic">◔</span><span><b>三套做法比較</b><span class="hint">短期、中期、長期各賺多少？想換一套來這裡看</span></span><span class="go">›</span></button>
     <button onclick="xlOpen(true)"><span class="ic">▦</span><span><b>試算表看盤（低調模式）</b><span class="hint">外觀像 Excel：即時價、均線、KD、MACD、RSI。下次打開網站會直接停在這個畫面</span></span><span class="go">›</span></button>
     <button onclick="go('record')"><span class="ic">✓</span><span><b>成績</b><span class="hint">照著網站做，錢變多少？推薦股後來漲跌</span></span><span class="go">›</span></button>
+    <button onclick="go('quiz')"><span class="ic">🎯</span><span><b>練習：猜猜看</b><span class="hint">用真實的歷史訊號練習：網站叫你買了，抱著還是賣掉？</span></span><span class="go">›</span></button>
     <button onclick="go('mind')"><span class="ic">✎</span><span><b>心法</b><span class="hint">你的規則測過的結果、過去的教訓、分析提示詞</span></span><span class="go">›</span></button>
     <button onclick="go('help')"><span class="ic">?</span><span><b>說明</b><span class="hint">網站怎麼用、為什麼這樣做</span></span><span class="go">›</span></button>
   </div>
@@ -197,6 +198,13 @@ details.card[open]>summary{margin-bottom:10px}
     <div id="recList"></div></details>
 </section>
 
+<section id="quiz" class="sec">
+  <button class="back" onclick="go('more')">‹ 更多</button>
+  <div class="ptitle">練習：猜猜看</div>
+  <div class="card" id="qzScore"></div>
+  <div class="card" id="qzBox"><div class="mut">載入中…</div></div>
+  <div class="card mut" style="font-size:14px">題目都是網站過去真的發出的買進訊號（綠燈日、近半年）。後面的走勢先遮住，你決定「照規則續抱」還是「現在賣掉」，按下去揭曉。<br>網站規則：抱滿 20 個交易日，或跌 10% 停損。這個練習讓你體會盤中小漲小跌時忍住不動的結果。</div>
+</section>
 <section id="mind" class="sec">
   <button class="back" onclick="go('more')">‹ 更多</button>
   <div class="card"><h2>一句話先講結論</h2>
@@ -365,7 +373,7 @@ const money=v=>(v<0?'-':v>0?'+':'')+Math.abs(Math.round(v)).toLocaleString()+' �
 const stars=n=>'★'.repeat(n)+'☆'.repeat(5-n);
 let T,S=[],SP=Promise.resolve([]);
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
-function go(sec){const tab=['record','mind','help','plans'].includes(sec)?'more':sec;
+function go(sec){const tab=['record','mind','help','plans','quiz'].includes(sec)?'more':sec;if(sec==='quiz')setTimeout(qzNew,0);
   document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x.dataset.s===tab));
   document.querySelectorAll('.sec').forEach(x=>x.classList.toggle('on',x.id===sec));
   if(sec==='mine')renderMine(); if(sec==='plans'&&T)renderPlans(); if(sec==='today'&&T)renderToday(); window.scrollTo(0,0)}
@@ -708,14 +716,39 @@ async function renderRecord(){
   }catch(e){$('#recSum').textContent='還沒有紀錄'}
 }
 
+// ---------- 練習：猜猜看 ----------
+let QZ=null;
+function qzScore(){const z=store('quiz')||{n:0,ok:0,diff:0};$('#qzScore').innerHTML=`<div class="strip"><div><div class="t">已作答</div><div class="v">${z.n} 題</div></div><div><div class="t">選得比較好</div><div class="v">${z.n?Math.round(z.ok/z.n*100)+'%':'—'}</div></div><div><div class="t">照規則 vs 你的選擇</div><div class="v ${cls(-z.diff)}">${!z.n?'—':Math.abs(z.diff)<0.0005?'一樣':(z.diff>0?'規則多賺 ':'你多賺 ')+(Math.abs(z.diff)*100).toFixed(1)+'%'}</div></div></div>${z.n?'<button class="btn sm ghost" style="margin-top:8px" onclick="store(\'quiz\',{n:0,ok:0,diff:0});qzScore()">重新計分</button>':''}`}
+async function qzNew(){qzScore();const S_=await ensureSig(),pool=[];
+  for(const [id,L] of Object.entries(S_))for(const s_ of L)if(s_[6]&&s_[2])pool.push([id,s_]);
+  for(let t=0;t<30&&pool.length;t++){const [id,s_]=pool[Math.floor(Math.random()*pool.length)];let P;try{P=await getPx(id)}catch(e){continue}
+    const ie=P.d.indexOf(s_[0]),ix=P.d.indexOf(s_[2]);if(ie<20||ix<0||ix-ie<4)continue;
+    const k=ie+2+Math.floor(Math.random()*Math.min(10,ix-ie-2));QZ={id,s_,ie,ix,k,P};break}
+  if(!QZ){$('#qzBox').innerHTML='<div class="mut">目前沒有可用的題目</div>';return}
+  const {id,s_,ie,k,P}=QZ,now=P.c[k],r=now/s_[1]-1,name=(NAMES||{})[id]||id;
+  $('#qzBox').innerHTML=`<h2>第 ${k-ie} 天：${name}</h2><div>網站在 <b>${s_[0].replace('-','/')}</b> 叫你用 <b>${s_[1]}</b> 買進。</div><div style="font-size:18px;margin:6px 0">今天收 <b>${now}</b>，帳面 <b class="${cls(r)}">${pct(r)}</b></div><div id="qzChart"></div>
+    <div class="row" style="margin-top:8px"><button class="btn" onclick="qzAns(1)">照規則續抱</button><button class="btn ghost" onclick="qzAns(0)">現在賣掉</button></div>`;
+  ensureNames().then(()=>{const h2=$('#qzBox h2');if(h2&&NAMES[id])h2.textContent=`第 ${k-ie} 天：${NAMES[id]}`});
+  stockChart($('#qzChart'),id,Math.min(60,k+1),{cut:k,sigs:[[s_[0],s_[1],null,null,0,'open',1]]});
+}
+function qzAns(hold){if(!QZ)return;const {id,s_,k,ix,P}=QZ,sell=P.c[k]/s_[1]-1-0.00585,rule=s_[4],mine=hold?rule:sell,better=hold?rule>=sell:sell>rule;
+  const z=store('quiz')||{n:0,ok:0,diff:0};z.n++;if(better)z.ok++;z.diff+=rule-mine;store('quiz',z);qzScore();
+  $('#qzBox').innerHTML=`<h2>${better?'👍 選得好':'😅 這次另一個比較好'}</h2>
+    <div class="check"><span>照規則續抱<div class="hint">${s_[2].replace('-','/')} ${s_[5]==='stop'?'跌 10% 停損':'抱滿 20 天'}賣出</div></span><b class="${cls(rule)}">${pct(rule)}</b></div>
+    <div class="check"><span>第 ${k-QZ.ie} 天就賣掉</span><b class="${cls(sell)}">${pct(sell)}</b></div><div class="mut" style="font-size:12px">已扣手續費與稅</div>
+    <div id="qzChart"></div><button class="btn" onclick="qzNew()">下一題</button>`;
+  stockChart($('#qzChart'),id,Math.min(120,Math.min(P.c.length-1,ix+5)+1),{cut:Math.min(P.c.length-1,ix+5),sigs:[s_]});QZ=null}
 // ---------- charts ----------
 const PX={};
 async function getPx(id){if(PX[id])return PX[id];const r=await fetch('data/px/'+id+'.json?t='+(T?T.date:''));if(!r.ok)throw 0;return PX[id]=await r.json()}
 function ma(a,n){return a.map((_,i)=>i<n-1?null:a.slice(i-n+1,i+1).reduce((x,y)=>x+y,0)/n)}
 function kd(h,l,c){let K=50,D=50;const k=[],d=[];c.forEach((x,i)=>{const lo=Math.min(...l.slice(Math.max(0,i-8),i+1)),hi=Math.max(...h.slice(Math.max(0,i-8),i+1));const rsv=hi>lo?(x-lo)/(hi-lo)*100:50;K=K*2/3+rsv/3;D=D*2/3+K/3;k.push(K);d.push(D)});return [k,d]}
-async function stockChart(el,id,days=60){
+let SIG=null;async function ensureSig(){if(SIG)return SIG;try{SIG=await (await fetch('data/signals.json?t='+(T?T.date:''))).json()}catch(e){SIG={}}return SIG}
+async function stockChart(el,id,days=60,opt={}){
   el.innerHTML='<div class="mut">載入走勢圖…</div>';
   let P;try{P=await getPx(id)}catch(e){el.innerHTML='<div class="mut">暫無走勢資料</div>';return}
+  if(opt.cut!=null){const k=opt.cut+1;P={d:P.d.slice(0,k),o:P.o.slice(0,k),h:P.h.slice(0,k),l:P.l.slice(0,k),c:P.c.slice(0,k),v:P.v.slice(0,k)}}
+  const SG=opt.sigs||((await ensureSig())[id]||[]);
   const m5=ma(P.c,5),m20=ma(P.c,20),m60=ma(P.c,60),[K,D]=kd(P.h,P.l,P.c);
   const n=Math.min(days,P.c.length),s0=P.c.length-n,W=360,H1=190,H2=40,H3=50,G=6,H=H1+H2+H3+G*2+12;
   const sl=a=>a.slice(s0);const o=sl(P.o),h=sl(P.h),l=sl(P.l),c=sl(P.c),v=sl(P.v),d=sl(P.d),a5=sl(m5),a20=sl(m20),a60=sl(m60),k=sl(K),dd=sl(D);
@@ -730,10 +763,15 @@ async function stockChart(el,id,days=60){
    ${line(k,'#f5a524',KY)}${line(dd,'#2f6fed',KY)}
    <text x="2" y="${H1+G+10}" font-size="9" fill="var(--mut)">成交量(張)</text><text x="2" y="${H1+G+H2+G+10}" font-size="9" fill="var(--mut)">KD</text>
    <text x="${W-2}" y="12" font-size="9" fill="var(--mut)" text-anchor="end">${mx.toFixed(1)}</text><text x="${W-2}" y="${H1}" font-size="9" fill="var(--mut)" text-anchor="end">${mn.toFixed(1)}</text>
+   ${SG.map(s_=>{const ie=d.indexOf(s_[0]),ix=s_[2]?d.indexOf(s_[2]):-1;if(ie<0)return '';const xe=X(ie),xx=ix>=0?X(ix):X(n-1),col=s_[4]>=0?'var(--red)':'var(--green)';
+     return `<rect x="${xe}" y="30" width="${Math.max(1,xx-xe)}" height="${H1-30}" fill="${col}" opacity=".08"/><path d="M${xe-5},${Y(l[ie])+12} L${xe+5},${Y(l[ie])+12} L${xe},${Y(l[ie])+4} Z" fill="var(--blue)"/><text x="${xe}" y="${Y(l[ie])+22}" font-size="9" fill="var(--blue)" text-anchor="middle">買</text>`
+       +(ix>=0?`<path d="M${xx-5},${Y(h[ix])-12} L${xx+5},${Y(h[ix])-12} L${xx},${Y(h[ix])-4} Z" fill="${col}"/><text x="${xx}" y="${Y(h[ix])-15}" font-size="9" fill="${col}" text-anchor="middle">賣</text>`:'')}).join('')}
    <line class="cx" x1="0" x2="0" y1="0" y2="${H}" stroke="var(--mut)" stroke-width=".6" opacity="0"/></svg>`;
+  const shown=SG.filter(s_=>d.indexOf(s_[0])>=0);
+  const sigList=opt.cut!=null||!shown.length?'':`<div style="margin-top:8px"><div class="mut" style="font-size:13px">網站訊號回放（▲買 ▼賣，色塊＝持有期間）</div>${shown.map(s_=>`<div class="check"><span>${s_[0].replace('-','/')} 買 ${s_[1]} → ${s_[2]?s_[2].replace('-','/')+' 賣 '+s_[3]:'還在抱'}<div class="hint">${s_[5]==='stop'?'跌 10% 停損':s_[5]==='20d'?'抱滿 20 天賣出':'尚未到期'}${s_[6]?'':'・當天大盤紅燈，網站實際不會買'}</div></span><b class="${cls(s_[4])}">${pct(s_[4])}</b></div>`).join('')}<div class="mut" style="font-size:12px">已扣手續費與稅</div></div>`;
   el.innerHTML=`<div class="chart"><div class="tip"></div>${svg}</div><div class="legend"><i style="background:#f5a524"></i>5日<i style="background:#8b5cf6"></i>20日<i style="background:#0ea5e9"></i>60日均線　KD：<i style="background:#f5a524"></i>K<i style="background:#2f6fed"></i>D</div>
-   <div class="rng">${[[20,'1個月'],[60,'3個月'],[120,'6個月']].map(([x,t])=>`<button class="${x===days?'on':''}" data-d="${x}">${t}</button>`).join('')}</div>`;
-  el.querySelectorAll('.rng button').forEach(b=>b.onclick=()=>stockChart(el,id,+b.dataset.d));
+   ${opt.cut!=null?'':`<div class="rng">${[[20,'1個月'],[60,'3個月'],[120,'6個月']].map(([x,t])=>`<button class="${x===days?'on':''}" data-d="${x}">${t}</button>`).join('')}</div>`}${sigList}`;
+  el.querySelectorAll('.rng button').forEach(b=>b.onclick=()=>stockChart(el,id,+b.dataset.d,opt));
   const box=el.querySelector('.chart'),sv=box.querySelector('svg'),cx=sv.querySelector('.cx'),tip=box.querySelector('.tip');
   const show=i=>{i=Math.max(0,Math.min(n-1,i));cx.setAttribute('x1',X(i));cx.setAttribute('x2',X(i));cx.setAttribute('opacity',1);
     const ch=i?(c[i]/c[i-1]-1):0;tip.innerHTML=`<b style="color:var(--fg)">${d[i]}</b><span>收 <b class="${cls(ch)}">${c[i]}</b> ${pct(ch,1)}</span><span>開${o[i]} 高${h[i]} 低${l[i]}</span><span>量 ${v[i].toLocaleString()} 張</span><span>K${k[i].toFixed(0)} D${dd[i].toFixed(0)}</span>`};

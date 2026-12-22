@@ -458,4 +458,26 @@ try:
     print("signals", len(sig_out))
 except Exception as e:
     print("signals failed", e)
+# ---------------- day-trade practice: replay real 1-minute sessions ----------------
+try:
+    import glob as _gl, random as _rd
+    _fs = sorted(_gl.glob("data/tick/*.parquet")); _rd.seed(str(dt.date.today()))
+    os.makedirs(f"{DOCS}/dt", exist_ok=True); _pool = []
+    for _f in _rd.sample(_fs, min(60, len(_fs))):
+        _x = pd.read_parquet(_f, columns=["ts", "o", "h", "l", "c", "v"]); _x["day"] = _x.ts.dt.date
+        _days = sorted(_x.day.unique())
+        for _k in _rd.sample(range(1, len(_days)), min(2, len(_days) - 1)):
+            _g = _x[_x.day == _days[_k]]; _g = _g[(_g.ts.dt.hour * 60 + _g.ts.dt.minute) <= 13 * 60 + 30]
+            if len(_g) < 200: continue
+            _pc = float(_x[_x.day == _days[_k - 1]].c.iloc[-1])
+            _pool.append({"id": os.path.basename(_f)[:4], "d": str(_days[_k]), "pc": round(_pc, 2),
+                          "m": (_g.ts.dt.hour * 60 + _g.ts.dt.minute - 540).astype(int).tolist(),
+                          **{k: [round(float(z), 2) for z in _g[k]] for k in ["o", "h", "l", "c"]}, "v": _g.v.round(0).astype(int).tolist()})
+    _rd.shuffle(_pool); _n = 0
+    for _i in range(0, len(_pool), 10):
+        json.dump({"s": _pool[_i:_i + 10]}, open(f"{DOCS}/dt/{_n}.json", "w"), separators=(",", ":")); _n += 1
+    json.dump({"chunks": _n, "n": len(_pool)}, open(f"{DOCS}/dt/index.json", "w"))
+    print("dt sessions", len(_pool), _n)
+except Exception as e:
+    print("dt failed", e)
 print("px files written")

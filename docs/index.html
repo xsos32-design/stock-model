@@ -175,6 +175,7 @@ details.card[open]>summary{margin-bottom:10px}
     <button onclick="go('plans')"><span class="ic">◔</span><span><b>三套做法比較</b><span class="hint">短期、中期、長期各賺多少？想換一套來這裡看</span></span><span class="go">›</span></button>
     <button onclick="xlOpen(true)"><span class="ic">▦</span><span><b>試算表看盤（低調模式）</b><span class="hint">外觀像 Excel：即時價、均線、KD、MACD、RSI。下次打開網站會直接停在這個畫面</span></span><span class="go">›</span></button>
     <button onclick="go('record')"><span class="ic">✓</span><span><b>成績</b><span class="hint">照著網站做，錢變多少？推薦股後來漲跌</span></span><span class="go">›</span></button>
+    <button onclick="go('dt')"><span class="ic">⚡</span><span><b>當沖練習（不用錢）</b><span class="hint">用真實的 1 分鐘走勢玩當沖：買、空、停損、自動算成本</span></span><span class="go">›</span></button>
     <button onclick="go('quiz')"><span class="ic">🎯</span><span><b>練習：猜猜看</b><span class="hint">用真實的歷史訊號練習：網站叫你買了，抱著還是賣掉？</span></span><span class="go">›</span></button>
     <button onclick="go('mind')"><span class="ic">✎</span><span><b>心法</b><span class="hint">你的規則測過的結果、過去的教訓、分析提示詞</span></span><span class="go">›</span></button>
     <button onclick="go('help')"><span class="ic">?</span><span><b>說明</b><span class="hint">網站怎麼用、為什麼這樣做</span></span><span class="go">›</span></button>
@@ -198,6 +199,25 @@ details.card[open]>summary{margin-bottom:10px}
     <div id="recList"></div></details>
 </section>
 
+<section id="dt" class="sec">
+  <button class="back" onclick="go('more')">‹ 更多</button>
+  <div class="ptitle">當沖練習（不用錢）</div>
+  <div class="card" id="dtScore"></div>
+  <div class="card" id="dtBox"><div class="mut">載入中…</div></div>
+  <div class="card" id="dtHist"></div>
+  <details class="card"><summary><b>先看：當沖到底能不能賺？（回測結果）</b></summary>
+    <div class="mut" style="margin:8px 0">每次當沖光成本就要 <b>0.435%</b>（買賣手續費各 0.1425%＋當沖稅 0.15%）。也就是說，股價要先漲（做多）或跌（放空）超過 0.44%，你才開始賺。</div>
+    <div class="check"><span>開盤 15 分鐘高點突破就買，跌破低點停損<div class="hint">181 檔熱門股、半年 1 分鐘資料，6869 次</div></span><b class="dn">每次 −0.74%</b></div>
+    <div class="check"><span>開盤 30 分鐘高點突破就買</span><b class="dn">每次 −0.65%</b></div>
+    <div class="check"><span>10 點後站回均價線就買（停損 1%）</span><b class="dn">每次 −0.52%</b></div>
+    <div class="check"><span>跳空大漲、9:30 還在均價上就追</span><b class="dn">每次 −1.13%</b></div>
+    <div class="check"><span>跌破開盤 15／30 分鐘低點就放空</span><b class="dn">每次 −0.13%</b></div>
+    <div class="check"><span>499 張大單出現就跟</span><b class="dn">每次 −0.5～−0.8%</b></div>
+    <div class="check"><span>選漲停股隔日當沖</span><b class="dn">每次 −1.34%</b></div>
+    <div class="check"><span>👀 開盤跳空大漲 5% 以上就開盤放空、收盤前買回<div class="hint">12 年日線 8769 次，勝率 46%。2021 年後平均 +0.9%，但 2015～2020 年平均約 0%；常碰到漲停買不回來，風險很大</div></span><b>觀察中</b></div>
+    <div class="mut" style="margin-top:8px">結論：目前測過的當沖規則，扣掉成本後都沒有穩定賺錢。這個練習是讓你用真實的分鐘走勢「玩」，體驗成本和停損，不用花錢。</div>
+  </details>
+</section>
 <section id="quiz" class="sec">
   <button class="back" onclick="go('more')">‹ 更多</button>
   <div class="ptitle">練習：猜猜看</div>
@@ -330,6 +350,8 @@ details.card[open]>summary{margin-bottom:10px}
     <div class="check"><span>👀 族群輪動：最弱 20% 族群的股票不買</span><b>後段年化 +1.8%，前段沒差</b></div>
     <div class="check"><span>❌ 資金水位表（景氣＋法人籌碼＋技術綜合分決定 0050 抱多少）</span><b>前段較好、後段較差</b></div>
     <div class="check"><span>❌ 開盤前看 VIX、台指期夜盤，偏空就不買</span><b>少賺，網站已用的費半／台積電 ADR 就夠</b></div>
+    <div class="check"><span>❌ 當沖：開盤區間突破、站回均價線、跳空追價、跌破放空（181 檔、半年 1 分鐘資料）</span><b>扣掉 0.435% 成本後每次 −0.1～−1.1%，全部賠</b></div>
+    <div class="check"><span>👀 當沖：開盤跳空大漲 5% 以上就開盤放空、收盤前買回（12 年日線 8769 次）</span><b>2021 年後每次平均 +0.9%，但 2015～2020 年約 0%；常碰到漲停買不回來，先觀察</b></div>
     <div class="check"><span>❌ 乖離過大不追（5 日乖離超過 5／7／10%、20 日乖離超過 10／15% 就不買）＋連續停損就停手（60 分 K 五點位圖）</span><b>乖離不追：前後兩段至少一段變差（例：5 日 7% 前段 0.87 但後段 2.01→1.89）；連 2 次停損停 10 天：前段只好 4%，未達門檻，停 5 天反而變差。強勢股本來就乖離大，擋掉會錯過大漲的</b></div>
     <div class="check"><span>❌ SteadyGo 環境燈號：季線往上、美股沒有極端恐慌、融資不緊繃才進場</span><b>季線往上：後段變差（2.01→1.66）；恐慌指數低於 15/20/25 不買：後段都變差；融資 5/10/20 天大減不買：前段沒進步</b></div>
     <div class="check"><span>❌ 二項式價格樹算漲跌機率（Polymarket 比特幣短線合約）</span><b>那是在算「合約價格合不合理」，不是預測方向；台股沒有這種商品。拿波動大小來篩股票以前測過（低波動），沒有變好</b></div>
@@ -380,7 +402,7 @@ const money=v=>(v<0?'-':v>0?'+':'')+Math.abs(Math.round(v)).toLocaleString()+' �
 const stars=n=>'★'.repeat(n)+'☆'.repeat(5-n);
 let T,S=[],SP=Promise.resolve([]);
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
-function go(sec){const tab=['record','mind','help','plans','quiz'].includes(sec)?'more':sec;if(sec==='quiz')setTimeout(qzNew,0);
+function go(sec){const tab=['record','mind','help','plans','quiz','dt'].includes(sec)?'more':sec;if(sec==='quiz')setTimeout(qzNew,0);if(sec==='dt'&&!DT)setTimeout(dtNew,0);if(sec!=='dt'&&DT&&DT.run){DT.run=false;clearInterval(DTI)}
   document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x.dataset.s===tab));
   document.querySelectorAll('.sec').forEach(x=>x.classList.toggle('on',x.id===sec));
   if(sec==='mine')renderMine(); if(sec==='plans'&&T)renderPlans(); if(sec==='today'&&T)renderToday(); window.scrollTo(0,0)}
@@ -724,6 +746,56 @@ async function renderRecord(){
   }catch(e){$('#recSum').textContent='還沒有紀錄'}
 }
 
+// ---------- 當沖練習（真實 1 分鐘走勢回放） ----------
+var DT=null,DTI=null;const DTC={fee:0.001425,tax:0.0015};
+function dtFee(a){return Math.max(20,Math.floor(a*DTC.fee))}
+function dtNet(side,e,x,sh){const b=side>0?e*sh:x*sh,s=side>0?x*sh:e*sh;return s-b-dtFee(b)-dtFee(s)-Math.floor(s*DTC.tax)}
+function dtHM(m){const t=540+m;return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')}
+function dtScore(){const z=store('dtRec')||[];const n=z.length,w=z.filter(x=>x.net>0).length,tot=z.reduce((a,x)=>a+x.net,0);
+  $('#dtScore').innerHTML=`<div class="strip"><div><div class="t">玩了</div><div class="v">${n} 場</div></div><div><div class="t">賺錢場</div><div class="v">${n?Math.round(w/n*100)+'%':'—'}</div></div><div><div class="t">累計（扣成本）</div><div class="v ${cls(tot)}">${n?money(tot):'—'}</div></div></div>`;
+  const srt=store('dtSort')||'d';const L=[...z].sort((a,b)=>srt==='d'?b.t-a.t:srt==='w'?b.net-a.net:a.net-b.net);
+  $('#dtHist').innerHTML=n?`<div class="row" style="align-items:center;justify-content:space-between"><h2 style="margin:0">我的當沖紀錄</h2><select id="dtSrt">${[['d','最新'],['w','賺最多'],['l','賠最多']].map(([k,t])=>`<option value="${k}" ${k===srt?'selected':''}>${t}</option>`).join('')}</select></div>
+    ${L.slice(0,30).map(x=>`<details class="check" style="display:block"><summary style="display:flex;justify-content:space-between"><span>${x.name} ${x.id}・${x.d.slice(5).replace('-','/')}・${x.side>0?'做多':'放空'}</span><b class="${cls(x.net)}">${money(x.net)}</b></summary><div class="hint">${x.inT} ${x.side>0?'買':'空'} ${x.e} → ${x.outT} ${x.side>0?'賣':'回補'} ${x.x}・${lots(x.sh)}・${x.why}・未扣成本 ${pct(x.side*(x.x/x.e-1),2)}</div></details>`).join('')}
+    <button class="btn sm ghost" style="margin-top:8px" onclick="if(confirm('清除所有當沖紀錄？')){store('dtRec',[]);dtScore()}">清除紀錄</button>`:'<div class="mut">還沒有紀錄。</div>';
+  const se=$('#dtSrt');if(se)se.onchange=()=>{store('dtSort',se.value);dtScore()}}
+async function dtNew(){dtScore();clearInterval(DTI);$('#dtBox').innerHTML='<div class="mut">載入走勢…</div>';
+  try{const ix=await (await fetch('data/dt/index.json?t='+(T?T.date:''))).json();const k=Math.floor(Math.random()*ix.chunks);
+    const j=await (await fetch(`data/dt/${k}.json?t=${T?T.date:''}`)).json();const s=j.s[Math.floor(Math.random()*j.s.length)];['o','h','l','c'].forEach(k=>s[k]=s[k].map(x=>Math.round(x*100)/100));s.pc=Math.round(s.pc*100)/100;
+    await ensureNames();DT={s,i:15,pos:null,sh:store('dtSh')||1000,stop:store('dtStop')??0.01,spd:1,run:false,trades:[],name:(NAMES||{})[s.id]||s.id};dtDraw()}
+  catch(e){$('#dtBox').innerHTML='<div class="mut">練習資料還沒準備好，明天再來看</div>'}}
+function dtDraw(done){const {s,i,pos}=DT,n=s.c.length,k=done?n-1:i,c=s.c.slice(0,k+1),h=s.h.slice(0,k+1),l=s.l.slice(0,k+1),v=s.v.slice(0,k+1);
+  let cv=0,vv=0;const vw=c.map((x,j)=>{cv+=x*v[j];vv+=v[j];return vv?cv/vv:x});
+  const W=360,H1=200,H2=40,lv=[s.pc,s.o[0]].concat(pos?[pos.e,pos.stopPx].filter(Boolean):[]),mx=Math.max(...h,...lv),mn=Math.min(...l,...lv),X=m=>m/270*W,Y=y=>10+(mx-y)/(mx-mn||1)*(H1-20),vm=Math.max(...v)||1;
+  const pth=a=>a.map((y,j)=>(j?'L':'M')+X(s.m[j]).toFixed(1)+','+Y(y).toFixed(1)).join('');
+  const hl=(y,col,t,dash)=>`<line x1="0" x2="${W}" y1="${Y(y)}" y2="${Y(y)}" stroke="${col}" ${dash?'stroke-dasharray="4 3"':''}/><text x="${W-2}" y="${Y(y)-3}" font-size="9" fill="${col}" text-anchor="end">${t} ${y}</text>`;
+  const now=c[k],chg=now/s.pc-1,lim=+(s.pc*1.1).toFixed(2);
+  const marks=DT.trades.concat(pos?[{inM:pos.m,e:pos.e,side:pos.side}]:[]).map(t=>`<circle cx="${X(t.inM)}" cy="${Y(t.e)}" r="4" fill="${t.side>0?'var(--red)':'var(--green)'}"/>`+(t.outM!=null?`<circle cx="${X(t.outM)}" cy="${Y(t.x)}" r="4" fill="none" stroke="var(--fg)" stroke-width="2"/>`:'')).join('');
+  const svg=`<svg viewBox="0 0 ${W} ${H1+H2+14}" style="width:100%">${hl(s.pc,'var(--mut)','昨收',1)}${hl(s.o[0],'#f5a524','開盤',1)}${pos?hl(pos.e,pos.side>0?'var(--red)':'var(--green)',pos.side>0?'買進':'放空')+(pos.stopPx?hl(pos.stopPx,'#7c3aed','停損',1):''):''}
+    <path d="${pth(vw)}" fill="none" stroke="#0ea5e9" stroke-width="1.3"/><path d="${pth(c)}" fill="none" stroke="var(--fg)" stroke-width="1.6"/>
+    ${v.map((x,j)=>`<rect x="${X(s.m[j])-0.5}" y="${H1+H2-x/vm*H2}" width="1" height="${x/vm*H2}" fill="var(--mut)" opacity=".6"/>`).join('')}${marks}
+    <text x="2" y="${H1+H2+12}" font-size="9" fill="var(--mut)">09:00</text><text x="${X(135)}" y="${H1+H2+12}" font-size="9" fill="var(--mut)" text-anchor="middle">11:15</text><text x="${W-2}" y="${H1+H2+12}" font-size="9" fill="var(--mut)" text-anchor="end">13:30</text></svg>`;
+  const live=pos?dtNet(pos.side,pos.e,now,DT.sh):0;
+  if(done){$('#dtBox').innerHTML=`<h2>收盤：${DT.name} ${s.id}（${s.d.replace(/-/g,'/')}）</h2>${svg}<div class="legend"><i style="background:var(--fg)"></i>股價<i style="background:#0ea5e9"></i>均價線<i style="background:#f5a524"></i>開盤</div>
+    ${DT.trades.length?DT.trades.map(t=>`<div class="check"><span>${t.inT} ${t.side>0?'買進':'放空'} ${t.e} → ${t.outT} ${t.x}<div class="hint">${t.why}・股價${t.side>0?'漲':'跌'} ${pct(t.side*(t.x/t.e-1),2)}，扣掉成本後</div></span><b class="${cls(t.net)}">${money(t.net)}</b></div>`).join(''):'<div class="mut">這場你沒有下單（不做也是一種選擇，成本 0 元）</div>'}
+    <div class="mut" style="font-size:13px;margin:6px 0">這天收盤 ${s.c[n-1]}（${pct(s.c[n-1]/s.pc-1)}）。如果開盤買、收盤賣：${money(dtNet(1,s.o[0],s.c[n-1],DT.sh))}</div>
+    <button class="btn" onclick="dtNew()">再玩一場</button>`;return}
+  $('#dtBox').innerHTML=`<h2>${DT.name} ${s.id}　<span class="mut" style="font-size:14px">日期先保密</span></h2>
+    <div style="font-size:20px">${dtHM(s.m[k])}　<b class="${cls(chg)}">${now}</b> <span class="${cls(chg)}">${pct(chg,2)}</span> <span class="mut" style="font-size:13px">漲停 ${lim}</span></div>
+    ${svg}<div class="legend"><i style="background:var(--fg)"></i>股價<i style="background:#0ea5e9"></i>均價線（今天買的人平均成本）<i style="background:#f5a524"></i>開盤</div>
+    ${pos?`<div class="check"><span>持有：${pos.side>0?'做多':'放空'} ${lots(DT.sh)} @ ${pos.e}<div class="hint">扣掉成本（約 0.44%）後的損益；13:25 會自動平倉</div></span><b class="${cls(live)}" style="font-size:20px">${money(live)}</b></div>`:'<div class="mut" style="font-size:13px">現在沒有部位。股價要先往你押的方向走 0.44% 以上才開始賺。</div>'}
+    <div class="row" style="margin-top:8px">${pos?`<button class="btn" onclick="dtClose('手動平倉')">${pos.side>0?'賣出':'回補'}平倉</button>`:`<button class="btn" style="background:var(--red)" onclick="dtOpen(1)">買進做多</button><button class="btn" style="background:var(--green)" onclick="dtOpen(-1)">放空</button>`}</div>
+    <div class="row" style="margin-top:6px"><button class="btn ghost" onclick="dtPlay()">${DT.run?'⏸ 暫停':'▶ 播放'}</button><button class="btn ghost" onclick="dtStep(1)">＋1 分</button><button class="btn ghost" onclick="dtStep(10)">＋10 分</button></div>
+    <div class="row" style="margin-top:6px;font-size:14px;align-items:center;gap:6px">速度<select id="dtSpd">${[1,2,4,8].map(x=>`<option ${x===DT.spd?'selected':''}>${x}</option>`).join('')}</select>倍　張數<select id="dtShS" ${pos?'disabled':''}>${[1000,2000,3000,5000].map(x=>`<option value="${x}" ${x===DT.sh?'selected':''}>${x/1000}</option>`).join('')}</select>　停損<select id="dtStS" ${pos?'disabled':''}>${[[0,'不設'],[0.005,'0.5%'],[0.01,'1%'],[0.02,'2%']].map(([x,t])=>`<option value="${x}" ${x===DT.stop?'selected':''}>${t}</option>`).join('')}</select></div>`;
+  $('#dtSpd').onchange=e=>{DT.spd=+e.target.value;if(DT.run){DT.run=false;dtPlay()}};
+  const a=$('#dtShS');if(a)a.onchange=e=>{DT.sh=+e.target.value;store('dtSh',DT.sh)};const b=$('#dtStS');if(b)b.onchange=e=>{DT.stop=+e.target.value;store('dtStop',DT.stop)}}
+function dtOpen(side){const {s,i}=DT,e=s.c[i];DT.pos={side,e,m:s.m[i],inM:s.m[i],inT:dtHM(s.m[i]),stopPx:DT.stop?+(e*(1-side*DT.stop)).toFixed(2):null};dtDraw()}
+function dtClose(why,px){const {s,i,pos}=DT;if(!pos)return;const x=px??s.c[i],net=dtNet(pos.side,pos.e,x,DT.sh);
+  const t={...pos,x,outM:s.m[i],outT:dtHM(s.m[i]),net,why};DT.trades.push(t);DT.pos=null;
+  const z=store('dtRec')||[];z.push({t:Date.now(),id:s.id,name:DT.name,d:s.d,side:t.side,e:t.e,x,sh:DT.sh,net,why,inT:t.inT,outT:t.outT});store('dtRec',z.slice(-200));dtScore();dtDraw()}
+function dtStep(n){if(!DT)return;for(let q=0;q<n;q++){const {s}=DT;if(DT.i>=s.c.length-1||s.m[DT.i]>=265){if(DT.pos)dtClose('13:25 自動平倉');clearInterval(DTI);DT.run=false;dtDraw(true);return}
+    DT.i++;const p=DT.pos;if(p&&p.stopPx){const hit=p.side>0?s.l[DT.i]<=p.stopPx:s.h[DT.i]>=p.stopPx;if(hit){dtClose('碰到停損',p.stopPx)}}}
+  dtDraw()}
+function dtPlay(){if(!DT)return;if(DT.run){DT.run=false;clearInterval(DTI);dtDraw();return}DT.run=true;clearInterval(DTI);DTI=setInterval(()=>dtStep(1),600/DT.spd);dtDraw()}
 // ---------- 練習：猜猜看 ----------
 let QZ=null;
 function qzScore(){const z=store('quiz')||{n:0,ok:0,diff:0};$('#qzScore').innerHTML=`<div class="strip"><div><div class="t">已作答</div><div class="v">${z.n} 題</div></div><div><div class="t">選得比較好</div><div class="v">${z.n?Math.round(z.ok/z.n*100)+'%':'—'}</div></div><div><div class="t">照規則 vs 你的選擇</div><div class="v ${cls(-z.diff)}">${!z.n?'—':Math.abs(z.diff)<0.0005?'一樣':(z.diff>0?'規則多賺 ':'你多賺 ')+(Math.abs(z.diff)*100).toFixed(1)+'%'}</div></div></div>${z.n?'<button class="btn sm ghost" style="margin-top:8px" onclick="store(\'quiz\',{n:0,ok:0,diff:0});qzScore()">重新計分</button>':''}`}

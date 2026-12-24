@@ -93,6 +93,39 @@ details.card[open]>summary{margin-bottom:10px}
 /* ---------- 試算表看盤（低調模式） ---------- */
 #xl{display:none;position:fixed;inset:0;z-index:999;background:#fff;color:#222;font:13px -apple-system,"Microsoft JhengHei","PingFang TC",sans-serif;overflow:auto;-webkit-overflow-scrolling:touch}
 #xl.on{display:block}
+#tm{display:none;position:fixed;inset:0;z-index:1000;background:#000;color:#f0a000;font:13px Menlo,Consolas,"PingFang TC","Microsoft JhengHei",monospace;overflow:auto;-webkit-overflow-scrolling:touch}
+#tm.on{display:block}
+#tm .tb{position:sticky;top:0;z-index:3;background:#1a1a1a;border-bottom:1px solid #333;padding:calc(6px + env(safe-area-inset-top,0px)) max(8px,env(safe-area-inset-right,0px)) 6px max(8px,env(safe-area-inset-left,0px));display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#tm .tb b{color:#ff8c00;font-size:14px}#tm .tb .sp{flex:1}
+#tm button{background:#262626;color:#f0a000;border:1px solid #444;border-radius:3px;padding:5px 9px;font:inherit}
+#tm button.on{background:#ff8c00;color:#000;border-color:#ff8c00}
+#tm input{background:#111;color:#fff;border:1px solid #444;border-radius:3px;padding:5px 8px;font:inherit;width:110px}
+#tm .tape{white-space:nowrap;overflow:hidden;background:#0b0b0b;border-bottom:1px solid #222;padding:4px 0}
+#tm .tape div{display:inline-block;padding-left:100%;animation:tmTape 40s linear infinite}
+@keyframes tmTape{to{transform:translateX(-100%)}}
+#tm .tape span{margin-right:22px}
+#tm .grid{display:grid;grid-template-columns:1fr;gap:6px;padding:6px max(6px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px))}
+@media(min-width:900px){#tm .grid{grid-template-columns:1fr 1fr}}
+#tm .pn{border:1px solid #333;background:#070707;min-width:0}
+#tm #tmWatch,#tm #tmMv{overflow-x:auto}
+#tm .ph{background:#1f1f1f;color:#ff8c00;padding:4px 8px;font-weight:700;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+#tm .ph .sp{flex:1}
+#tm table{width:100%;border-collapse:collapse}
+#tm th{color:#888;font-weight:400;text-align:right;padding:3px 6px;border-bottom:1px solid #222;cursor:pointer;white-space:nowrap}
+#tm td{padding:3px 6px;text-align:right;border-bottom:1px solid #141414;white-space:nowrap;color:#ddd}
+#tm th:first-child,#tm td:first-child,#tm th:nth-child(2),#tm td:nth-child(2){text-align:left}
+#tm tr.sel td{background:#2a1f00}
+#tm tr[data-id]{cursor:pointer}
+#tm .u{color:#ff4d4d}#tm .d{color:#2ecc71}#tm .m{color:#888}
+#tm .big{font-size:26px;color:#fff;font-weight:700}
+#tm .kv{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px 8px}
+#tm .kv div{background:#111;padding:4px 6px}#tm .kv span{display:block;color:#888;font-size:11px}
+#tm .heat{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:3px;padding:6px}
+#tm .heat div{padding:6px;color:#fff;font-size:12px;border-radius:2px}
+#tm .news a{color:#ddd;text-decoration:none;display:block;padding:5px 8px;border-bottom:1px solid #141414}
+#tm .news a b{color:#ff8c00;font-weight:400;margin-right:6px}
+#tm .al div{padding:5px 8px;border-bottom:1px solid #141414;color:#ddd}
+#tm .chartbox{padding:6px;background:#fff;border-top:1px solid #333}
 #xl .xbar{position:sticky;top:0;z-index:3;background:#217346;color:#fff;padding:calc(6px + env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-right,0px)) 6px max(10px,env(safe-area-inset-left,0px));display:flex;align-items:center;gap:8px}
 #xl .xbar b{font-weight:600;font-size:14px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #xl .xbar button{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:4px;padding:5px 9px;font-size:13px}
@@ -151,7 +184,7 @@ details.card[open]>summary{margin-bottom:10px}
 </section>
 
 <section id="mine" class="sec">
-  <div class="ptitle">我的股票 <button class="btn sm ghost" style="float:right" onclick="xlOpen(true)">▦ 試算表模式</button></div>
+  <div class="ptitle">我的股票 <button class="btn sm ghost" style="float:right" onclick="xlOpen(true)">▦ 試算表模式</button><button class="btn sm ghost" style="float:right;margin-right:6px" onclick="tmOpen(true)">▣ 終端機</button></div>
   <div class="card" id="mineSum"></div>
   <div id="mineList"></div>
   <div class="card"><h2>手動新增</h2><div class="hint">已經在別的地方買了，填這裡讓網站幫你算哪天賣、停損價。</div>
@@ -173,6 +206,7 @@ details.card[open]>summary{margin-bottom:10px}
   <div class="ptitle">更多</div>
   <div class="menu">
     <button onclick="go('plans')"><span class="ic">◔</span><span><b>三套做法比較</b><span class="hint">短期、中期、長期各賺多少？想換一套來這裡看</span></span><span class="go">›</span></button>
+    <button onclick="tmOpen(true)"><span class="ic">▣</span><span><b>台股終端機（專業看盤）</b><span class="hint">黑底多視窗：自選即時報價、漲跌排行、族群熱力圖、個股走勢、新聞、持股警示</span></span><span class="go">›</span></button>
     <button onclick="xlOpen(true)"><span class="ic">▦</span><span><b>試算表看盤（低調模式）</b><span class="hint">外觀像 Excel：即時價、均線、KD、MACD、RSI。下次打開網站會直接停在這個畫面</span></span><span class="go">›</span></button>
     <button onclick="go('record')"><span class="ic">✓</span><span><b>成績</b><span class="hint">照著網站做，錢變多少？推薦股後來漲跌</span></span><span class="go">›</span></button>
     <button onclick="go('dt')"><span class="ic">⚡</span><span><b>當沖練習（不用錢）</b><span class="hint">用真實的 1 分鐘走勢玩當沖：買、空、停損、自動算成本</span></span><span class="go">›</span></button>
@@ -396,6 +430,15 @@ details.card[open]>summary{margin-bottom:10px}
   <div class="warn">歷史回測不代表未來一定賺錢。本站不是投資建議，請自行判斷。資料來源：FinMind、證交所、櫃買中心。</div>
 </section>
 </main>
+<div id="tm"><div class="tb"><b>台股終端機</b><span id="tmIdx" class="m"></span><span id="tmLight"></span><span class="sp"></span><span id="tmAt" class="m"></span><input id="tmIn" placeholder="代號或名稱" inputmode="search"><button id="tmAdd">加入</button><button id="tmX">✕ 關閉</button></div>
+<div class="tape"><div id="tmTape"></div></div>
+<div class="grid">
+ <div class="pn"><div class="ph">自選清單<span class="sp"></span><span class="m" style="font-weight:400">點欄位排序・點一列看詳細</span></div><div id="tmWatch"></div></div>
+ <div class="pn"><div class="ph" id="tmSelH">個股</div><div id="tmSel"></div></div>
+ <div class="pn"><div class="ph">市場排行（成交最熱 80 檔）<span class="sp"></span><span id="tmMvTabs"></span></div><div id="tmMv"></div></div>
+ <div class="pn"><div class="ph">警示與待辦</div><div id="tmAl" class="al"></div></div>
+ <div class="pn"><div class="ph" id="tmNewsH">新聞</div><div id="tmNews" class="news"></div></div>
+</div></div>
 <div id="xl"><div class="xbar"><b>第四季 庫存盤點彙總.xlsx</b><button id="xlCol">格式</button><button id="xlRf">重新計算</button><button id="xlX">✕</button></div>
   <div class="xrib"><span class="fx">fx</span><input id="xlIn" placeholder="輸入代號新增，例如 2330" inputmode="numeric"><button id="xlAdd">插入列</button></div>
   <div id="xlBody"></div>
@@ -486,12 +529,72 @@ if(store('xlCol'))$('#xl').classList.add('col');
 $('#xlAdd').onclick=()=>{const id=$('#xlIn').value.trim().toUpperCase();if(!/^\d{4,6}[A-Z]?$/.test(id))return;const w=xlIds();if(!w.includes(id))w.push(id);store('watch',w);$('#xlIn').value='';xlRender()};
 $('#xlIn').onkeydown=e=>{if(e.key==='Enter')$('#xlAdd').click()};
 
+// ---------- 台股終端機 ----------
+var TM={sel:null,sort:'chg',dir:-1,mv:'up',timer:null,Q:{},MQ:{}};
+const tmPct=v=>v==null||isNaN(v)?'':(v>0?'+':'')+(v*100).toFixed(2)+'%',tmC=v=>v>0?'u':v<0?'d':'m';
+function tmLiq(){return S.filter(x=>!x.etf&&x.val20).sort((a,b)=>b.val20-a.val20).slice(0,80).map(x=>x.id)}
+async function tmQuote(ids){const out={};for(let i=0;i<ids.length;i+=60){try{const j=await (await fetch(`${WORKER}/quote?ids=${ids.slice(i,i+60).join(',')}`)).json();Object.assign(out,j.quotes||{})}catch(e){}}return out}
+async function tmLoad(){await ensureNames();const w=xlIds();const [a,b]=await Promise.all([tmQuote(w),tmQuote(tmLiq())]);TM.Q=a;TM.MQ=b;
+  const tm=Object.values(a)[0]?.time||Object.values(b)[0]?.time||'';$('#tmAt').textContent=tm?'報價 '+tm:'';tmRender()}
+function tmName(id,q){return (q&&q.name)||NAMES[id]||(S.find(x=>x.id===id)||{}).name||''}
+function tmRow(id,q){const ch=q&&q.last&&q.prev?q.last/q.prev-1:null;return {id,name:tmName(id,q),last:q?q.last:null,chg:ch,hi:q?q.high:null,lo:q?q.low:null,vol:q?q.vol:null}}
+function tmRender(){
+  // header
+  if(T&&T.taiex){const t=T.taiex;$('#tmIdx').innerHTML=`加權 <span style="color:#fff">${Math.round(t.close).toLocaleString()}</span> <span class="${t.close>=t.ma60?'u':'d'}">${t.close>=t.ma60?'60日線上':'60日線下'}</span>`;
+    $('#tmLight').innerHTML=T.can_enter?'<span style="background:#1e8e3e;color:#fff;padding:2px 6px">綠燈：可以買</span>':'<span style="background:#c0392b;color:#fff;padding:2px 6px">紅燈：先不買</span>'}
+  const w=xlIds(),R=w.map(id=>tmRow(id,TM.Q[id]));
+  $('#tmTape').innerHTML=R.map(r=>`<span>${r.name||r.id} <span style="color:#fff">${r.last??'—'}</span> <span class="${tmC(r.chg)}">${tmPct(r.chg)}</span></span>`).join('')||'<span>加入自選股後會在這裡跑馬燈</span>';
+  const k=TM.sort,dir=TM.dir;R.sort((a,b)=>{const x=a[k],y=b[k];if(typeof x==='string')return dir*String(x).localeCompare(String(y));return dir*((x??-1e9)-(y??-1e9))});
+  const H=store('holds')||[];
+  const cols=[['id','代號'],['name','名稱'],['last','現價'],['chg','漲跌'],['hi','最高'],['lo','最低'],['vol','量(張)']];
+  $('#tmWatch').innerHTML=`<table><tr>${cols.map(([c,t])=>`<th data-k="${c}">${t}${k===c?(dir>0?'▲':'▼'):''}</th>`).join('')}</tr>${R.map(r=>`<tr data-id="${r.id}" class="${TM.sel===r.id?'sel':''}"><td>${r.id}${H.some(h=>h.id===r.id)?' <span style="color:#ff8c00">持</span>':''}</td><td>${r.name}</td><td style="color:#fff">${r.last??'—'}</td><td class="${tmC(r.chg)}">${tmPct(r.chg)}</td><td>${r.hi??''}</td><td>${r.lo??''}</td><td>${r.vol?r.vol.toLocaleString():''}</td></tr>`).join('')}</table>`;
+  $('#tmWatch').querySelectorAll('th').forEach(th=>th.onclick=()=>{const c=th.dataset.k;TM.dir=TM.sort===c?-TM.dir:(c==='id'||c==='name'?1:-1);TM.sort=c;tmRender()});
+  $('#tmWatch').querySelectorAll('tr[data-id]').forEach(tr=>tr.onclick=()=>tmSelect(tr.dataset.id));
+  // movers
+  const M=Object.keys(TM.MQ).map(id=>({...tmRow(id,TM.MQ[id]),ind:(S.find(x=>x.id===id)||{}).ind||'其他'})).filter(r=>r.chg!=null);
+  $('#tmMvTabs').innerHTML=[['up','漲幅'],['dn','跌幅'],['vol','成交量'],['ind','族群']].map(([a,t])=>`<button class="${TM.mv===a?'on':''}" data-m="${a}">${t}</button>`).join(' ');
+  $('#tmMvTabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{TM.mv=b.dataset.m;tmRender()});
+  if(TM.mv==='ind'){const g={};M.forEach(r=>{(g[r.ind]=g[r.ind]||[]).push(r.chg)});const L=Object.entries(g).map(([n,a])=>[n,a.reduce((x,y)=>x+y,0)/a.length,a.length]).sort((a,b)=>b[1]-a[1]);
+    $('#tmMv').innerHTML=`<div class="heat">${L.map(([n,v,c])=>`<div style="background:${v>=0?`rgba(220,40,40,${Math.min(.9,.25+Math.abs(v)*15)})`:`rgba(30,160,80,${Math.min(.9,.25+Math.abs(v)*15)})`}">${n}<br><b>${tmPct(v)}</b> <span style="opacity:.7">${c}檔</span></div>`).join('')}</div><div class="m" style="padding:0 8px 6px">紅＝平均上漲、綠＝平均下跌，顏色越深漲跌越大</div>`}
+  else{const L=[...M].sort((a,b)=>TM.mv==='up'?b.chg-a.chg:TM.mv==='dn'?a.chg-b.chg:(b.vol||0)-(a.vol||0)).slice(0,12);
+    $('#tmMv').innerHTML=`<table><tr><th>代號</th><th>名稱</th><th>現價</th><th>漲跌</th><th>量(張)</th></tr>${L.map(r=>`<tr data-id="${r.id}"><td>${r.id}</td><td>${r.name}</td><td style="color:#fff">${r.last}</td><td class="${tmC(r.chg)}">${tmPct(r.chg)}</td><td>${(r.vol||0).toLocaleString()}</td></tr>`).join('')}</table>`;
+    $('#tmMv').querySelectorAll('tr[data-id]').forEach(tr=>tr.onclick=()=>tmSelect(tr.dataset.id))}
+  // alerts
+  const al=[];try{holdStatus().forEach(h=>{if(h.stop)al.push(`<span class="d">● ${h.name} ${h.id} 跌破停損：照規則賣</span>`);else if(h.tp)al.push(`<span class="u">● ${h.name} ${h.id} 到先賣價：賣出</span>`);else if(h.due)al.push(`<span style="color:#ff8c00">● ${h.name} ${h.id} 今天到期：收盤前賣</span>`);else al.push(`<span class="m">● ${h.name} ${h.id} 持有中（第 ${h.d+1} 天）</span>`)})}catch(e){}
+  const cand=((T&&T.candidates)||[]).slice(0,5);
+  if(cand.length)al.push(`<span style="color:#ff8c00">今天網站推薦</span>：`+cand.map(c=>`<a href="#" data-id="${c.id}" style="color:#fff">${c.name} ${c.id}</a>`).join('、')+(T.can_enter?'':'<span class="d">（紅燈，今天先不買）</span>'));
+  $('#tmAl').innerHTML=al.length?al.map(x=>`<div>${x}</div>`).join(''):'<div class="m">沒有持股，也沒有推薦</div>';
+  $('#tmAl').querySelectorAll('a[data-id]').forEach(a=>a.onclick=e=>{e.preventDefault();tmSelect(a.dataset.id)});
+  if(!TM.sel&&w.length)tmSelect(w[0],true);else if(TM.sel)tmSelHead()}
+function tmSelHead(){const id=TM.sel,q=TM.Q[id]||TM.MQ[id],r=tmRow(id,q),c=S.find(x=>x.id===id)||{},h=(store('holds')||[]).find(x=>x.id===id);
+  $('#tmSelH').innerHTML=`${r.name} ${id}<span class="sp"></span>${xlIds().includes(id)?`<button onclick="tmDel('${id}')">移出自選</button>`:`<button onclick="tmAddId('${id}')">加入自選</button>`}`;
+  const sig=c.checks?Object.values(c.checks).every(Boolean):null;
+  $('#tmSel').firstElementChild&&($('#tmSel').firstElementChild.innerHTML=`<div style="padding:6px 8px"><span class="big">${r.last??c.close??'—'}</span> <span class="${tmC(r.chg)}" style="font-size:16px">${tmPct(r.chg)}</span></div>
+   <div class="kv"><div><span>最高</span>${r.hi??'—'}</div><div><span>最低</span>${r.lo??'—'}</div><div><span>昨收</span>${q?q.prev:'—'}</div><div><span>量(張)</span>${r.vol?r.vol.toLocaleString():'—'}</div>
+   <div><span>離一年高點</span>${c.pct_hi?tmPct(c.pct_hi-1):'—'}</div><div><span>半年漲幅</span>${tmPct(c.r120)}</div><div><span>營收年增</span>${tmPct(c.yoy)}</div><div><span>網站條件</span>${sig==null?'—':sig?'<span class="u">全部符合</span>':'<span class="m">未全符合</span>'}</div></div>
+   ${h?`<div style="padding:4px 8px;color:#ff8c00">持有：買 ${h.px}，停損 ${(h.px*(1-rule(h).stop)).toFixed(2)}，帳面 ${tmPct(r.last?r.last/h.px-1:null)}</div>`:''}`)}
+async function tmSelect(id,quiet){TM.sel=id;$('#tmSel').innerHTML='<div></div><div class="chartbox"></div>';tmSelHead();
+  if(!quiet)document.querySelectorAll('#tm tr[data-id]').forEach(tr=>tr.classList.toggle('sel',tr.dataset.id===id));
+  const h=(store('holds')||[]).find(x=>x.id===id);
+  stockChart($('#tmSel .chartbox'),id,60,h?{levels:[{v:h.px,t:'買進',col:'#2f6fed'},{v:+(h.px*(1-rule(h).stop)).toFixed(2),t:'停損・跌破就賣',col:'#16a34a',dash:1}]}:{});
+  $('#tmNewsH').textContent=`新聞：${tmName(id,TM.Q[id]||TM.MQ[id])} ${id}`;$('#tmNews').innerHTML='<div class="m" style="padding:6px 8px">載入中…</div>';
+  try{const j=await (await fetch(`${WORKER}/news?q=${id}`)).json();const it=(j.items||[]).slice(0,8);
+    $('#tmNews').innerHTML=it.length?it.map(x=>{const d=new Date(x.d);return `<a href="${x.l}" target="_blank" rel="noopener"><b>${isNaN(d)?'':(d.getMonth()+1)+'/'+d.getDate()}</b>${x.t}</a>`}).join(''):'<div class="m" style="padding:6px 8px">最近沒有新聞</div>'}catch(e){$('#tmNews').innerHTML='<div class="m" style="padding:6px 8px">新聞暫時抓不到</div>'}}
+function tmAddId(id){const w=xlIds();if(!w.includes(id))w.push(id);store('watch',w);tmLoad()}
+function tmDel(id){store('watch',xlIds().filter(x=>x!==id));if(TM.sel===id)TM.sel=null;tmLoad()}
+function tmOpen(on){$('#tm').classList.toggle('on',on);store('tmMode',on);document.body.style.overflow=on?'hidden':'';clearInterval(TM.timer);
+  if(on){SP.then(()=>tmLoad());TM.timer=setInterval(()=>{const n=tpeNow();if(n.hm>=9*60&&n.hm<=13*60+35)tmLoad()},20000)}}
+$('#tmX').onclick=()=>tmOpen(false);
+$('#tmAdd').onclick=()=>{const q=$('#tmIn').value.trim().toUpperCase();if(!q)return;const c=S.find(x=>x.id===q)||S.find(x=>x.name&&x.name.includes(q));const id=c?c.id:(/^\d{4,6}[A-Z]?$/.test(q)?q:null);if(!id)return alert('找不到這檔');$('#tmIn').value='';tmAddId(id);tmSelect(id)};
+$('#tmIn').onkeydown=e=>{if(e.key==='Enter')$('#tmAdd').click()};
+
 async function load(){
   const v='?t='+Date.now();
   SP=fetch('data/stocks.json'+v).then(r=>r.json()).then(j=>{S=j;return j}).catch(()=>[]);
   T=await (await fetch('data/today.json'+v)).json();
   renderToday(); renderRecord(); taiexChart();
   if(store('xlMode'))xlOpen(true);
+  if(store('tmMode'))tmOpen(true);
   await SP; const on=(document.querySelector('.sec.on')||{}).id; if(on==='today')renderToday(); if(on==='mine')renderMine();
 }
 const WD='日一二三四五六';

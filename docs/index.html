@@ -220,6 +220,7 @@ details.card[open]>summary{margin-bottom:10px}
 <section id="record" class="sec">
   <button class="back" onclick="go('more')">‹ 更多</button>
   <div class="card"><h2 id="ledH">照著網站做，100 萬現在剩多少？</h2><div id="ledTop"><div class="mut">載入中…</div></div></div>
+  <div class="card"><h2>每月成績單</h2><div id="monTbl"><div class="mut">載入中…</div></div></div>
   <div class="card"><h2>我的帳本：從我進場那天開始算</h2>
     <div class="mut" style="margin-bottom:8px">填你開始照網站做的日期和金額，上面就會改成你的版本（只存在這支手機）。</div>
     <div class="row"><label style="flex:1.3"><div class="mut">起始日</div><input type="date" id="myD"></label><label><div class="mut">金額（萬）</div><input type="number" id="myA" inputmode="decimal" placeholder="例如 50"></label></div>
@@ -849,12 +850,19 @@ function drawTop(){
 function saveMy(){const d=$('#myD').value,a=parseFloat($('#myA').value);
   if(!d||!(a>0)){$('#myMsg').textContent='請填日期和金額';return}
   store('myLedger',{d,amt:a});window.__showSite=false;$('#myMsg').textContent='已儲存，上面已換成你的帳本';drawTop();scrollTo({top:0,behavior:'smooth'})}
+async function drawMonthly(L){const S_=await ensureSig(),M={};
+  L.series.forEach((x,i)=>{const k=x[0].slice(0,7),p=i?L.series[i-1]:null;(M[k]=M[k]||{k,m:1,e:1,n:0});if(p){M[k].m*=x[1]/p[1];M[k].e*=x[2]/p[2]}M[k].n++});
+  const yr=(T&&T.date||'').slice(0,4);Object.values(S_).forEach(Lst=>Lst.forEach(t=>{if(!t[2])return;const mm=t[2].slice(0,2),k=`${+mm>+(T.date||'').slice(5,7)?yr-1:yr}-${mm}`;(M[k]=M[k]||{k,m:null,e:null,n:0});const o=M[k];o.t=(o.t||[]);if(t[6])o.t.push(t[4])}));
+  const R=Object.values(M).sort((a,b)=>b.k.localeCompare(a.k));
+  $('#monTbl').innerHTML=`<div class="mut" style="font-size:13px;margin-bottom:6px">每個月結算一次：網站帳本跟一直抱 0050 比，加上那個月「網站會買（綠燈）」的訊號實際賣出成績（已扣手續費與稅）</div>`+R.map(o=>{const t=o.t||[],w=t.filter(x=>x>0).length,avg=t.length?t.reduce((a,b)=>a+b,0)/t.length:null;
+    return `<details class="check" style="display:block"><summary style="display:flex;justify-content:space-between;gap:8px"><span>${o.k.replace('-','年')}月</span><b>${o.m==null?`訊號 ${t.length} 筆 <span class="${cls(avg)}">${t.length?'平均 '+pct(avg):''}</span>`:`網站 <span class="${cls(o.m-1)}">${pct(o.m-1)}</span>　0050 <span class="${cls(o.e-1)}">${pct(o.e-1)}</span>`}</b></summary>
+      <div class="hint" style="padding:6px 0">${o.m!=null?`帳本 ${o.n} 個交易日；${o.m>=o.e?'網站贏 0050 '+pct(o.m-o.e):'網站輸 0050 '+pct(o.e-o.m)}`:'網站帳本還沒開始'}<br>綠燈訊號當月賣出 ${t.length} 筆${t.length?`，賺錢 ${w} 筆（勝率 ${Math.round(w/t.length*100)}%），平均每筆 <b class="${cls(avg)}">${pct(avg)}</b>`:''}<br>回測參考：每月平均勝率約 46%、每筆約 +2.5%</div></details>`}).join('')}
 function clearMy(){try{localStorage.removeItem('myLedger')}catch(e){}$('#myMsg').textContent='已清除';drawTop()}
 async function renderRecord(){
   const wan=v=>(v*100).toFixed(1)+' 萬',md=d=>d.slice(5).replace('-','/');
   const LT={red:['🔴','var(--red)'],yellow:['🟡','#f5a524'],green:['🟢','var(--green)']};
   try{const L=await (await fetch('data/ledger.json?t='+Date.now())).json();
-    window.__L=L;drawTop();
+    window.__L=L;drawTop();drawMonthly(L);
     const grp=[];L.log.forEach(x=>{const g=grp[grp.length-1];if(g&&g.text===x.text){g.from=x.date;g.n++;if(!g.why.includes(x.why))g.why.push(x.why)}else grp.push({...x,from:x.date,to:x.date,n:1,why:[x.why]})});
     $('#ledLog').innerHTML=grp.slice(0,20).map(g=>`<div class="ev"><div style="font-size:22px">${LT[g.light][0]}</div><div><div class="h" style="font-size:18px">${g.text}</div><div>${g.n>1?md(g.from)+' ～ '+md(g.to)+'，連續 '+g.n+' 天':md(g.to)}</div><div class="so">原因：${g.why.join('；')}</div></div></div>`).join('')+`<div class="mut" style="margin-top:6px">每天晚上更新，指令從隔天開盤起生效。</div>`;
   }catch(err){$('#ledTop').innerHTML='<div class="mut">帳本還沒產生，下次更新後就會出現。</div>'}
@@ -884,7 +892,7 @@ function dtScore(){const z=store('dtRec')||[];const n=z.length,w=z.filter(x=>x.n
 async function dtNew(){dtScore();clearInterval(DTI);$('#dtBox').innerHTML='<div class="mut">載入走勢…</div>';
   try{const ix=await (await fetch('data/dt/index.json?t='+(T?T.date:''))).json();const k=Math.floor(Math.random()*ix.chunks);
     const j=await (await fetch(`data/dt/${k}.json?t=${T?T.date:''}`)).json();const s=j.s[Math.floor(Math.random()*j.s.length)];['o','h','l','c'].forEach(k=>s[k]=s[k].map(x=>Math.round(x*100)/100));s.pc=Math.round(s.pc*100)/100;
-    await ensureNames();DT={s,i:15,pos:null,sh:store('dtSh')||1000,stop:store('dtStop')??0.01,spd:1,run:false,trades:[],name:(NAMES||{})[s.id]||s.id};dtDraw()}
+    await ensureNames();DT={s,i:15,pos:null,sh:store('dtSh')||1000,stop:store('dtStop')??0.01,chase:store('dtChase')??0.03,spd:1,run:false,trades:[],name:(NAMES||{})[s.id]||s.id};dtDraw()}
   catch(e){$('#dtBox').innerHTML='<div class="mut">練習資料還沒準備好，明天再來看</div>'}}
 function dtDraw(done){const {s,i,pos}=DT,n=s.c.length,k=done?n-1:i,c=s.c.slice(0,k+1),h=s.h.slice(0,k+1),l=s.l.slice(0,k+1),v=s.v.slice(0,k+1);
   let cv=0,vv=0;const vw=c.map((x,j)=>{cv+=x*v[j];vv+=v[j];return vv?cv/vv:x});
@@ -905,17 +913,17 @@ function dtDraw(done){const {s,i,pos}=DT,n=s.c.length,k=done?n-1:i,c=s.c.slice(0
   $('#dtBox').innerHTML=`<h2>${DT.name} ${s.id}　<span class="mut" style="font-size:14px">日期先保密</span></h2>
     <div style="font-size:20px">${dtHM(s.m[k])}　<b class="${cls(chg)}">${now}</b> <span class="${cls(chg)}">${pct(chg,2)}</span> <span class="mut" style="font-size:13px">漲停 ${lim}</span></div>
     ${svg}<div class="legend"><i style="background:var(--fg)"></i>股價<i style="background:#0ea5e9"></i>均價線（今天買的人平均成本）<i style="background:#f5a524"></i>開盤</div>
-    ${pos?`<div class="check"><span>持有：${pos.side>0?'做多':'放空'} ${lots(DT.sh)} @ ${pos.e}<div class="hint">扣掉成本（約 0.44%）後的損益；13:25 會自動平倉</div></span><b class="${cls(live)}" style="font-size:20px">${money(live)}</b></div>`:'<div class="mut" style="font-size:13px">現在沒有部位。股價要先往你押的方向走 0.44% 以上才開始賺。</div>'}
+    ${pos?`<div class="check"><span>持有：${pos.side>0?'做多':'放空'} ${lots(DT.sh)} @ ${pos.e}<div class="hint">扣掉成本（約 0.44%）後的損益；13:20 強制平倉</div></span><b class="${cls(live)}" style="font-size:20px">${money(live)}</b></div>`:'<div class="mut" style="font-size:13px">現在沒有部位。股價要先往你押的方向走 0.44% 以上才開始賺。<br>紀律：9:05 前只看不做、11:30 後不開新倉、13:20 強制平倉、單日虧 1,500 元停手。今天累計：<b class="${cls(DT.trades.reduce((a,t)=>a+t.net,0))}">${money(DT.trades.reduce((a,t)=>a+t.net,0))}</b></div>'}
     <div class="row" style="margin-top:8px">${pos?`<button class="btn" onclick="dtClose('手動平倉')">${pos.side>0?'賣出':'回補'}平倉</button>`:`<button class="btn" style="background:var(--red)" onclick="dtOpen(1)">買進做多</button><button class="btn" style="background:var(--green)" onclick="dtOpen(-1)">放空</button>`}</div>
     <div class="row" style="margin-top:6px"><button class="btn ghost" onclick="dtPlay()">${DT.run?'⏸ 暫停':'▶ 播放'}</button><button class="btn ghost" onclick="dtStep(1)">＋1 分</button><button class="btn ghost" onclick="dtStep(10)">＋10 分</button></div>
-    <div class="row" style="margin-top:6px;font-size:14px;align-items:center;gap:6px">速度<select id="dtSpd">${[1,2,4,8].map(x=>`<option ${x===DT.spd?'selected':''}>${x}</option>`).join('')}</select>倍　張數<select id="dtShS" ${pos?'disabled':''}>${[1000,2000,3000,5000].map(x=>`<option value="${x}" ${x===DT.sh?'selected':''}>${x/1000}</option>`).join('')}</select>　停損<select id="dtStS" ${pos?'disabled':''}>${[[0,'不設'],[0.005,'0.5%'],[0.01,'1%'],[0.02,'2%']].map(([x,t])=>`<option value="${x}" ${x===DT.stop?'selected':''}>${t}</option>`).join('')}</select></div>`;
+    <div class="row" style="margin-top:6px;font-size:14px;align-items:center;gap:6px">速度<select id="dtSpd">${[1,2,4,8].map(x=>`<option ${x===DT.spd?'selected':''}>${x}</option>`).join('')}</select>倍　張數<select id="dtShS" ${pos?'disabled':''}>${[1000,2000,3000,5000].map(x=>`<option value="${x}" ${x===DT.sh?'selected':''}>${x/1000}</option>`).join('')}</select>　停損<select id="dtStS" ${pos?'disabled':''}>${[[0,'不設'],[0.005,'0.5%'],[0.01,'1%'],[0.02,'2%']].map(([x,t])=>`<option value="${x}" ${x===DT.stop?'selected':''}>${t}</option>`).join('')}</select>　離開盤超過<select id="dtChS">${[[0,'不限'],[0.02,'2%'],[0.03,'3%'],[0.05,'5%']].map(([x,t])=>`<option value="${x}" ${x===DT.chase?'selected':''}>${t}</option>`).join('')}</select>不追</div>`;
   $('#dtSpd').onchange=e=>{DT.spd=+e.target.value;if(DT.run){DT.run=false;dtPlay()}};
-  const a=$('#dtShS');if(a)a.onchange=e=>{DT.sh=+e.target.value;store('dtSh',DT.sh)};const b=$('#dtStS');if(b)b.onchange=e=>{DT.stop=+e.target.value;store('dtStop',DT.stop)}}
-function dtOpen(side){const {s,i}=DT,e=s.c[i];DT.pos={side,e,m:s.m[i],inM:s.m[i],inT:dtHM(s.m[i]),stopPx:DT.stop?+(e*(1-side*DT.stop)).toFixed(2):null};dtDraw()}
+  const a=$('#dtShS');if(a)a.onchange=e=>{DT.sh=+e.target.value;store('dtSh',DT.sh)};const b=$('#dtStS');if(b)b.onchange=e=>{DT.stop=+e.target.value;store('dtStop',DT.stop)};const c2=$('#dtChS');if(c2)c2.onchange=e=>{DT.chase=+e.target.value;store('dtChase',DT.chase)}}
+function dtOpen(side){const {s,i}=DT,e=s.c[i];const lost=DT.trades.reduce((a,t)=>a+t.net,0);if(s.m[i]<5)return alert('紀律：9:05 前只看不做');if(s.m[i]>150)return alert('紀律：11:30 以後不開新倉');if(lost<=-1500)return alert('紀律：今天已經虧 1,500 元，停手');if(DT.chase&&Math.abs(e/s.o[0]-1)>DT.chase)return alert(`紀律：已經離開盤價 ${pct(e/s.o[0]-1,1)}，超過追價上限 ${pct(DT.chase,1)}，不追`);DT.pos={side,e,m:s.m[i],inM:s.m[i],inT:dtHM(s.m[i]),stopPx:DT.stop?+(e*(1-side*DT.stop)).toFixed(2):null};dtDraw()}
 function dtClose(why,px){const {s,i,pos}=DT;if(!pos)return;const x=px??s.c[i],net=dtNet(pos.side,pos.e,x,DT.sh);
   const t={...pos,x,outM:s.m[i],outT:dtHM(s.m[i]),net,why};DT.trades.push(t);DT.pos=null;
   const z=store('dtRec')||[];z.push({t:Date.now(),id:s.id,name:DT.name,d:s.d,side:t.side,e:t.e,x,sh:DT.sh,net,why,inT:t.inT,outT:t.outT});store('dtRec',z.slice(-200));dtScore();dtDraw()}
-function dtStep(n){if(!DT)return;for(let q=0;q<n;q++){const {s}=DT;if(DT.i>=s.c.length-1||s.m[DT.i]>=265){if(DT.pos)dtClose('13:25 自動平倉');clearInterval(DTI);DT.run=false;dtDraw(true);return}
+function dtStep(n){if(!DT)return;for(let q=0;q<n;q++){const {s}=DT;if(DT.i>=s.c.length-1||s.m[DT.i]>=260){if(DT.pos)dtClose('13:20 強制平倉');clearInterval(DTI);DT.run=false;dtDraw(true);return}
     DT.i++;const p=DT.pos;if(p&&p.stopPx){const hit=p.side>0?s.l[DT.i]<=p.stopPx:s.h[DT.i]>=p.stopPx;if(hit){dtClose('碰到停損',p.stopPx)}}}
   dtDraw()}
 function dtPlay(){if(!DT)return;if(DT.run){DT.run=false;clearInterval(DTI);dtDraw();return}DT.run=true;clearInterval(DTI);DTI=setInterval(()=>dtStep(1),600/DT.spd);dtDraw()}

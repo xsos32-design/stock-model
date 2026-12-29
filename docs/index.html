@@ -462,7 +462,7 @@ details.card[open]>summary{margin-bottom:10px}
  <div class="pn"><div class="ph">自選清單<span class="sp"></span><span class="m" style="font-weight:400">點欄位排序・點一列看詳細</span></div><div id="tmWatch"></div></div>
  <div class="pn"><div class="ph" id="tmSelH">個股</div><div id="tmSel"></div></div>
  <div class="pn"><div class="ph">市場排行（成交最熱 80 檔）<span class="sp"></span><span id="tmMvTabs"></span></div><div id="tmMv"></div></div>
- <div class="pn"><div class="ph">警示與待辦</div><div id="tmAl" class="al"></div></div>
+ <div class="pn"><div class="ph">警示與待辦<span class="sp"></span><span class="m" style="font-weight:400">盤中：創高、爆量（量比 2 倍以上）、5 分鐘內急拉急殺 1.5%</span></div><div id="tmAl" class="al"></div></div>
  <div class="pn"><div class="ph" id="tmNewsH">新聞</div><div id="tmNews" class="news"></div></div>
 </div></div>
 <div id="xl"><div class="xbar"><b>第四季 庫存盤點彙總.xlsx</b><button id="xlCol">格式</button><button id="xlRf">重新計算</button><button id="xlX">✕</button></div>
@@ -560,20 +560,33 @@ var TM={sel:null,sort:'chg',dir:-1,mv:'up',timer:null,Q:{},MQ:{}};
 const tmPct=v=>v==null||isNaN(v)?'':(v>0?'+':'')+(v*100).toFixed(2)+'%',tmC=v=>v>0?'u':v<0?'d':'m';
 function tmLiq(){return S.filter(x=>!x.etf&&x.val20).sort((a,b)=>b.val20-a.val20).slice(0,80).map(x=>x.id)}
 async function tmQuote(ids){const out={};for(let i=0;i<ids.length;i+=60){try{const j=await (await fetch(`${WORKER}/quote?ids=${ids.slice(i,i+60).join(',')}`)).json();Object.assign(out,j.quotes||{})}catch(e){}}return out}
-async function tmLoad(){await ensureNames();const w=xlIds();const [a,b]=await Promise.all([tmQuote(w),tmQuote(tmLiq())]);TM.Q=a;TM.MQ=b;
+function tmElapsed(){const n=tpeNow().hm-540;return Math.max(5,Math.min(270,n))/270}
+async function tmAvg(id){TM.av=TM.av||{};if(id in TM.av)return TM.av[id];try{const P=await getPx(id),v=P.v.slice(-6,-1);TM.av[id]=v.reduce((a,b)=>a+b,0)/v.length}catch(e){TM.av[id]=null}return TM.av[id]}
+async function tmSignals(Q){const td=tpeNow().date,key='tmHist_'+td;TM.hist=TM.hist||store(key)||{};TM.ev=TM.ev||store('tmEv_'+td)||[];const now=tpeNow(),live=now.hm>=540&&now.hm<=815;await Promise.all(Object.keys(Q).map(tmAvg));
+  for(const [id,q] of Object.entries(Q)){if(!q||!q.last)continue;const H=TM.hist[id]=TM.hist[id]||[];if(live&&(!H.length||H[H.length-1][0]!==q.time))H.push([q.time,q.last,q.vol]);if(H.length>900)H.splice(0,H.length-900);
+    const av=await tmAvg(id),vr=av?q.vol/(av*(live?tmElapsed():1)):null;q.vr=vr;const tags=[];
+    const c=S.find(x=>x.id===id)||{},hi250=c.pct_hi?c.close/c.pct_hi:null;
+    if(q.high&&q.last>=q.high&&q.last>q.prev)tags.push(hi250&&q.last>=hi250?'創一年新高':'創今日新高');
+    if(vr&&vr>=2)tags.push('爆量');
+    const old=H.find(x=>{const [h,m]=x[0].split(':');const [h2,m2]=q.time.split(':');return (h2*60+ +m2)-(h*60+ +m)<=5});
+    if(old&&H.length>3){const ch=q.last/old[1]-1;if(ch>=0.015)tags.push('急拉');if(ch<=-0.015)tags.push('急殺')}
+    q.tags=tags;
+    if(live)for(const t of tags){if(!TM.ev.some(e=>e.id===id&&e.t===t))TM.ev.unshift({id,t,time:q.time,px:q.last})}}
+  if(live){store(key,TM.hist);store('tmEv_'+td,TM.ev.slice(0,60))}}
+async function tmLoad(){await ensureNames();const w=xlIds();const [a,b]=await Promise.all([tmQuote(w),tmQuote(tmLiq())]);TM.Q=a;TM.MQ=b;await tmSignals({...b,...a});
   const tm=Object.values(a)[0]?.time||Object.values(b)[0]?.time||'';$('#tmAt').textContent=tm?'報價 '+tm:'';tmRender()}
 function tmName(id,q){return (q&&q.name)||NAMES[id]||(S.find(x=>x.id===id)||{}).name||''}
-function tmRow(id,q){const ch=q&&q.last&&q.prev?q.last/q.prev-1:null;return {id,name:tmName(id,q),last:q?q.last:null,chg:ch,hi:q?q.high:null,lo:q?q.low:null,vol:q?q.vol:null}}
+function tmRow(id,q){const ch=q&&q.last&&q.prev?q.last/q.prev-1:null;return {id,name:tmName(id,q),last:q?q.last:null,chg:ch,hi:q?q.high:null,lo:q?q.low:null,vol:q?q.vol:null,vr:q?q.vr:null,tags:(q&&q.tags)||[]}}
 function tmRender(){
   // header
   if(T&&T.taiex){const t=T.taiex;$('#tmIdx').innerHTML=`加權 <span style="color:#fff">${Math.round(t.close).toLocaleString()}</span> <span class="${t.close>=t.ma60?'u':'d'}">${t.close>=t.ma60?'60日線上':'60日線下'}</span>`;
     $('#tmLight').innerHTML=T.can_enter?'<span style="background:#1e8e3e;color:#fff;padding:2px 6px">綠燈：可以買</span>':'<span style="background:#c0392b;color:#fff;padding:2px 6px">紅燈：先不買</span>'}
   const w=xlIds(),R=w.map(id=>tmRow(id,TM.Q[id]));
   $('#tmTape').innerHTML=R.map(r=>`<span>${r.name||r.id} <span style="color:#fff">${r.last??'—'}</span> <span class="${tmC(r.chg)}">${tmPct(r.chg)}</span></span>`).join('')||'<span>加入自選股後會在這裡跑馬燈</span>';
-  const k=TM.sort,dir=TM.dir;R.sort((a,b)=>{const x=a[k],y=b[k];if(typeof x==='string')return dir*String(x).localeCompare(String(y));return dir*((x??-1e9)-(y??-1e9))});
+  const k=TM.sort,dir=TM.dir;R.sort((a,b)=>{const x=a[k],y=b[k];if(k==='tags')return dir*(a.tags.length-b.tags.length);if(typeof x==='string')return dir*String(x).localeCompare(String(y));return dir*((x??-1e9)-(y??-1e9))});
   const H=store('holds')||[];
-  const cols=[['id','代號'],['name','名稱'],['last','現價'],['chg','漲跌'],['hi','最高'],['lo','最低'],['vol','量(張)']];
-  $('#tmWatch').innerHTML=`<table><tr>${cols.map(([c,t])=>`<th data-k="${c}">${t}${k===c?(dir>0?'▲':'▼'):''}</th>`).join('')}</tr>${R.map(r=>`<tr data-id="${r.id}" class="${TM.sel===r.id?'sel':''}"><td>${r.id}${H.some(h=>h.id===r.id)?' <span style="color:#ff8c00">持</span>':''}</td><td>${r.name}</td><td style="color:#fff">${r.last??'—'}</td><td class="${tmC(r.chg)}">${tmPct(r.chg)}</td><td>${r.hi??''}</td><td>${r.lo??''}</td><td>${r.vol?r.vol.toLocaleString():''}</td></tr>`).join('')}</table>`;
+  const cols=[['id','代號'],['name','名稱'],['last','現價'],['chg','漲跌'],['vr','量比'],['hi','最高'],['lo','最低'],['vol','量(張)'],['tags','訊號']];const TG=t=>t.map(x=>`<span style="background:${/殺/.test(x)?'#1e8e3e':/爆量/.test(x)?'#7c3aed':'#c0392b'};color:#fff;padding:0 4px;margin-right:2px;border-radius:2px">${x}</span>`).join('');
+  $('#tmWatch').innerHTML=`<table><tr>${cols.map(([c,t])=>`<th data-k="${c}">${t}${k===c?(dir>0?'▲':'▼'):''}</th>`).join('')}</tr>${R.map(r=>`<tr data-id="${r.id}" class="${TM.sel===r.id?'sel':''}"><td>${r.id}${H.some(h=>h.id===r.id)?' <span style="color:#ff8c00">持</span>':''}</td><td>${r.name}</td><td style="color:#fff">${r.last??'—'}</td><td class="${tmC(r.chg)}">${tmPct(r.chg)}</td><td style="color:${r.vr>=2?'#c58cff':'#ddd'}">${r.vr?r.vr.toFixed(1):''}</td><td>${r.hi??''}</td><td>${r.lo??''}</td><td>${r.vol?r.vol.toLocaleString():''}</td><td style="text-align:left">${TG(r.tags)}</td></tr>`).join('')}</table>`;
   $('#tmWatch').querySelectorAll('th').forEach(th=>th.onclick=()=>{const c=th.dataset.k;TM.dir=TM.sort===c?-TM.dir:(c==='id'||c==='name'?1:-1);TM.sort=c;tmRender()});
   $('#tmWatch').querySelectorAll('tr[data-id]').forEach(tr=>tr.onclick=()=>tmSelect(tr.dataset.id));
   // movers
@@ -587,6 +600,7 @@ function tmRender(){
     $('#tmMv').querySelectorAll('tr[data-id]').forEach(tr=>tr.onclick=()=>tmSelect(tr.dataset.id))}
   // alerts
   const al=[];try{holdStatus().forEach(h=>{if(h.stop)al.push(`<span class="d">● ${h.name} ${h.id} 跌破停損：照規則賣</span>`);else if(h.tp)al.push(`<span class="u">● ${h.name} ${h.id} 到先賣價：賣出</span>`);else if(h.due)al.push(`<span style="color:#ff8c00">● ${h.name} ${h.id} 今天到期：收盤前賣</span>`);else al.push(`<span class="m">● ${h.name} ${h.id} 持有中（第 ${h.d+1} 天）</span>`)})}catch(e){}
+  (TM.ev||[]).slice(0,12).forEach(e=>al.push(`<a href="#" data-id="${e.id}" style="color:#ddd;text-decoration:none"><span class="m">${e.time.slice(0,5)}</span> <b style="color:${/殺/.test(e.t)?'#2ecc71':/爆量/.test(e.t)?'#c58cff':'#ff4d4d'}">${e.t}</b> ${tmName(e.id,TM.Q[e.id]||TM.MQ[e.id])} ${e.id} ${e.px}</a>`));
   const cand=((T&&T.candidates)||[]).slice(0,5);
   if(cand.length)al.push(`<span style="color:#ff8c00">今天網站推薦</span>：`+cand.map(c=>`<a href="#" data-id="${c.id}" style="color:#fff">${c.name} ${c.id}</a>`).join('、')+(T.can_enter?'':'<span class="d">（紅燈，今天先不買）</span>'));
   $('#tmAl').innerHTML=al.length?al.map(x=>`<div>${x}</div>`).join(''):'<div class="m">沒有持股，也沒有推薦</div>';
@@ -598,6 +612,7 @@ function tmSelHead(){const id=TM.sel,q=TM.Q[id]||TM.MQ[id],r=tmRow(id,q),c=S.fin
   $('#tmSel').firstElementChild&&($('#tmSel').firstElementChild.innerHTML=`<div style="padding:6px 8px"><span class="big">${r.last??c.close??'—'}</span> <span class="${tmC(r.chg)}" style="font-size:16px">${tmPct(r.chg)}</span></div>
    <div class="kv"><div><span>最高</span>${r.hi??'—'}</div><div><span>最低</span>${r.lo??'—'}</div><div><span>昨收</span>${q?q.prev:'—'}</div><div><span>量(張)</span>${r.vol?r.vol.toLocaleString():'—'}</div>
    <div><span>離一年高點</span>${c.pct_hi?tmPct(c.pct_hi-1):'—'}</div><div><span>半年漲幅</span>${tmPct(c.r120)}</div><div><span>營收年增</span>${tmPct(c.yoy)}</div><div><span>網站條件</span>${sig==null?'—':sig?'<span class="u">全部符合</span>':'<span class="m">未全符合</span>'}</div></div>
+   ${(()=>{const Hs=(TM.hist||{})[id]||[];if(Hs.length<3)return '<div class="m" style="padding:2px 8px;font-size:12px">今日分時線：開著終端機會每 20 秒記一筆，盤中開越久線越完整</div>';const W=340,Hh=60,ps=Hs.map(x=>x[1]),mx=Math.max(...ps,q?q.prev:0),mn=Math.min(...ps,q?q.prev:1e9),X=i=>i/(Hs.length-1)*W,Y=v=>4+(mx-v)/(mx-mn||1)*(Hh-8);return `<div style="padding:2px 8px"><div class="m" style="font-size:11px">今日分時（${Hs[0][0].slice(0,5)}～${Hs[Hs.length-1][0].slice(0,5)}）</div><svg viewBox="0 0 ${W} ${Hh}" style="width:100%">${q&&q.prev?`<line x1="0" x2="${W}" y1="${Y(q.prev)}" y2="${Y(q.prev)}" stroke="#555" stroke-dasharray="3 3"/>`:''}<path d="${ps.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+','+Y(v).toFixed(1)).join('')}" fill="none" stroke="#ff8c00" stroke-width="1.5"/></svg></div>`})()}
    ${h?`<div style="padding:4px 8px;color:#ff8c00">持有：買 ${h.px}，停損 ${(h.px*(1-rule(h).stop)).toFixed(2)}，帳面 ${tmPct(r.last?r.last/h.px-1:null)}</div>`:''}`)}
 async function tmSelect(id,quiet){TM.sel=id;$('#tmSel').innerHTML='<div></div><div class="chartbox"></div>';tmSelHead();
   if(!quiet)document.querySelectorAll('#tm tr[data-id]').forEach(tr=>tr.classList.toggle('sel',tr.dataset.id===id));
